@@ -79,7 +79,7 @@
     if (lenis) open ? lenis.stop() : lenis.start();
     if (open && hasGsap && !reduce) {
       gsap.fromTo(menu, { clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0% 0)', duration: 0.6, ease: 'expo.out' });
-      gsap.from($$('.menu__nav a, .menu__cta', menu), { yPercent: 60, opacity: 0, stagger: 0.05, duration: 0.6, ease: 'expo.out', delay: 0.1 });
+      gsap.from($$('.menu__nav a, .menu__cta, .menu__ig', menu), { y: 24, opacity: 0, stagger: 0.04, duration: 0.5, ease: 'expo.out' });
     }
   }
   burger && burger.addEventListener('click', () => setMenu(burger.getAttribute('aria-expanded') !== 'true'));
@@ -108,6 +108,12 @@
       if (open && hasGsap && !reduce) gsap.fromTo(list, { opacity: 0, y: -8 }, { opacity: 1, y: 0, duration: 0.35, ease: 'expo.out' });
     };
     btn.addEventListener('click', (e) => { e.stopPropagation(); set(list.hidden); });
+    if (fine) {
+      const wrap = btn.closest('.lang');
+      let t = 0;
+      wrap.addEventListener('mouseenter', () => { clearTimeout(t); if (list.hidden) set(true); });
+      wrap.addEventListener('mouseleave', () => { t = setTimeout(() => set(false), 180); });
+    }
     document.addEventListener('click', (e) => { if (!list.hidden && !e.target.closest('.lang')) set(false); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !list.hidden) { set(false); btn.focus(); } });
     $$('[data-soon]', list).forEach((b) => b.addEventListener('click', () => { toast(b.dataset.soon); set(false); }));
@@ -601,11 +607,6 @@
     const items = $$('.flash__item');
     const ready = () => items.forEach((el) => el.classList.add('is-ready'));
     if (!hasGsap || reduce) { ready(); return; }
-    $$('[data-count]').forEach((el) => {
-      const to = Number(el.dataset.count);
-      const o = { v: 0 };
-      gsap.to(o, { v: to, duration: 1.4, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 85%' }, onUpdate: () => { el.textContent = Math.round(o.v); } });
-    });
     // Ховер включается только после появления, чтобы CSS-переход не спорил с анимацией
     gsap.from(items, {
       y: 70, opacity: 0, duration: 0.9, ease: 'expo.out', stagger: 0.12, clearProps: 'transform,opacity',
@@ -763,8 +764,8 @@
     const dy = gsap.quickTo(dot, 'y', { duration: 0.08 });
     const rx = gsap.quickTo(ring, 'x', { duration: 0.4, ease: 'power3' });
     const ry = gsap.quickTo(ring, 'y', { duration: 0.4, ease: 'power3' });
-    window.addEventListener('mousemove', (e) => { dx(e.clientX); dy(e.clientY); rx(e.clientX); ry(e.clientY); cursorEl.style.opacity = '1'; });
-    document.addEventListener('mouseleave', () => { cursorEl.style.opacity = '0'; });
+    window.addEventListener('mousemove', (e) => { dx(e.clientX); dy(e.clientY); rx(e.clientX); ry(e.clientY); cursorEl.classList.remove('is-hidden'); });
+    document.addEventListener('mouseleave', () => { cursorEl.classList.add('is-hidden'); });
     document.addEventListener('mouseover', (e) => {
       const lab = e.target.closest('[data-cursor]');
       const link = e.target.closest('a, button, label, summary');
@@ -772,6 +773,25 @@
       cursorEl.classList.toggle('is-label', !!lab && !inDialog);
       cursorEl.classList.toggle('is-link', !(lab && !inDialog) && !!link);
       label.textContent = lab && !inDialog ? lab.dataset.cursor : '';
+    });
+  });
+
+  /* ---------- Кнопка «наверх»: появляется после первого экрана, кольцо = прогресс страницы ---------- */
+  safe('totop', () => {
+    const btn = $('.totop');
+    if (!btn) return;
+    const ring = $('.totop__ring circle', btn);
+    const upd = () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const y = window.scrollY;
+      btn.classList.toggle('is-on', y > window.innerHeight * 0.8);
+      if (ring) ring.style.strokeDashoffset = String(1 - (max > 0 ? Math.min(1, y / max) : 0));
+    };
+    window.addEventListener('scroll', upd, { passive: true });
+    upd();
+    btn.addEventListener('click', () => {
+      if (lenis) lenis.scrollTo(0, { duration: 1.6 });
+      else window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
     });
   });
 
