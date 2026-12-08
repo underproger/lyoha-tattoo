@@ -27,8 +27,24 @@
     toastTimer = setTimeout(() => toastEl.classList.remove('is-on'), 2800);
   }
 
+  /* ---------- Копирование в буфер ---------- */
+  async function copyText(text) {
+    try { await navigator.clipboard.writeText(text); return true; } catch (e) { /* запасной вариант ниже */ }
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      const ok = document.execCommand('copy');
+      ta.remove();
+      return ok;
+    } catch (e) { return false; }
+  }
+
   /* ---------- Плавный скролл ---------- */
   let lenis = null;
+  let autoScrolling = false;
+  let autoTimer = 0;
   safe('lenis', () => {
     if (reduce || !hasGsap || !window.Lenis) return;
     lenis = new Lenis({ lerp: 0.1, smoothWheel: true });
@@ -41,11 +57,17 @@
   function scrollToTarget(target) {
     const el = typeof target === 'string' ? $(target) : target;
     if (!el) return;
-    if (lenis) lenis.scrollTo(el, { offset: -hdrH() + 1, duration: 1.4 });
-    else el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    // Пока страница едет к якорю, ховеры по пути не срабатывают
+    autoScrolling = true;
+    root.classList.add('is-autoscroll');
+    clearTimeout(autoTimer);
+    const done = () => { autoTimer = setTimeout(() => { autoScrolling = false; root.classList.remove('is-autoscroll'); }, 250); };
+    if (lenis) lenis.scrollTo(el, { offset: -hdrH() + 1, duration: 1.4, onComplete: done });
+    else { el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); autoTimer = setTimeout(done, 1200); }
+    setTimeout(done, 2200); // страховка
   }
 
-  /* ---------- Меню, якоря, языки ---------- */
+  /* ---------- Меню ---------- */
   const burger = $('.burger');
   const menu = $('#menu');
   function setMenu(open) {
@@ -57,12 +79,12 @@
     if (lenis) open ? lenis.stop() : lenis.start();
     if (open && hasGsap && !reduce) {
       gsap.fromTo(menu, { clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0% 0)', duration: 0.6, ease: 'expo.out' });
-      gsap.from($$('.menu__nav a', menu), { yPercent: 60, opacity: 0, stagger: 0.05, duration: 0.6, ease: 'expo.out', delay: 0.1 });
+      gsap.from($$('.menu__nav a, .menu__cta', menu), { yPercent: 60, opacity: 0, stagger: 0.05, duration: 0.6, ease: 'expo.out', delay: 0.1 });
     }
   }
   burger && burger.addEventListener('click', () => setMenu(burger.getAttribute('aria-expanded') !== 'true'));
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu && !menu.hidden) setMenu(false); });
 
+  /* ---------- Якоря ---------- */
   document.addEventListener('click', (e) => {
     const a = e.target.closest('a[href^="#"]');
     if (!a) return;
@@ -75,7 +97,23 @@
     scrollToTarget(id === '#top' ? document.body : el);
   });
 
-  $$('[data-soon]').forEach((b) => b.addEventListener('click', () => toast(b.dataset.soon)));
+  /* ---------- Языки: выпадающий список ---------- */
+  safe('lang', () => {
+    const btn = $('.lang__btn');
+    const list = $('#lang-list');
+    if (!btn || !list) return;
+    const set = (open) => {
+      btn.setAttribute('aria-expanded', String(open));
+      list.hidden = !open;
+      if (open && hasGsap && !reduce) gsap.fromTo(list, { opacity: 0, y: -8 }, { opacity: 1, y: 0, duration: 0.35, ease: 'expo.out' });
+    };
+    btn.addEventListener('click', (e) => { e.stopPropagation(); set(list.hidden); });
+    document.addEventListener('click', (e) => { if (!list.hidden && !e.target.closest('.lang')) set(false); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !list.hidden) { set(false); btn.focus(); } });
+    $$('[data-soon]', list).forEach((b) => b.addEventListener('click', () => { toast(b.dataset.soon); set(false); }));
+  });
+
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu && !menu.hidden) setMenu(false); });
 
   /* ---------- Шапка ---------- */
   safe('header', () => {
@@ -84,14 +122,38 @@
     const onScroll = () => {
       const y = window.scrollY;
       hdr.classList.toggle('is-solid', y > 40);
-      const goingDown = y > last + 4;
-      const goingUp = y < last - 4;
-      if (goingDown && y > 400 && (!menu || menu.hidden)) hdr.classList.add('is-hidden');
-      if (goingUp || y < 400) hdr.classList.remove('is-hidden');
+      const langOpen = $('.lang__btn') && $('.lang__btn').getAttribute('aria-expanded') === 'true';
+      if (y > last + 4 && y > 400 && (!menu || menu.hidden) && !langOpen) hdr.classList.add('is-hidden');
+      if (y < last - 4 || y < 400) hdr.classList.remove('is-hidden');
       last = y;
     };
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
+  });
+
+  /* ---------- Кнопки: прокрутка текста + заливка от точки входа курсора ---------- */
+  safe('buttons', () => {
+    $$('.btn').forEach((b) => {
+      const text = b.textContent.trim();
+      if (!text || b.querySelector('.btn__t')) return;
+      Array.from(b.childNodes).forEach((n) => { if (n.nodeType === 3) n.remove(); });
+      const outer = document.createElement('span');
+      outer.className = 'btn__t';
+      const inner = document.createElement('span');
+      inner.textContent = text;
+      inner.dataset.t = text;
+      outer.appendChild(inner);
+      b.appendChild(outer);
+      // ::after дублирует текст для анимации — фиксируем доступное имя, чтобы скринридер не читал его дважды
+      if (!b.getAttribute('aria-label')) b.setAttribute('aria-label', text);
+      const setOrigin = (e) => {
+        const r = b.getBoundingClientRect();
+        b.style.setProperty('--x', (e.clientX - r.left) + 'px');
+        b.style.setProperty('--y', (e.clientY - r.top) + 'px');
+      };
+      b.addEventListener('pointerenter', setOrigin);
+      b.addEventListener('pointerleave', setOrigin);
+    });
   });
 
   /* ---------- Разбивка текста ---------- */
@@ -117,7 +179,6 @@
       if (i < words.length - 1) el.appendChild(document.createTextNode(' '));
     });
   }
-  // Для скринридеров h1 читается целиком через aria-label
   safe('split', () => {
     const h1 = $('.hero__title');
     if (h1) h1.setAttribute('aria-label', h1.textContent.replace(/\s+/g, ' ').trim());
@@ -136,15 +197,12 @@
       .from('.hero__media', { scale: 0.6, opacity: 0, duration: 1.4 }, 0.15)
       .from('.hero__kicker', { clipPath: 'inset(0% 100% 0% 0%)', duration: 1.2, ease: 'expo.inOut' }, 0.2)
       .from(['.hero__lead', '.hero__ctas'], { y: 30, opacity: 0, duration: 1, stagger: 0.1 }, 0.5)
-      .from(['.hero__sticker', '.hero__badge'], { scale: 0, rotation: -40, duration: 1, ease: 'back.out(1.8)', stagger: 0.12 }, 0.8);
+      .from('.hero__badge', { scale: 0, rotation: -60, duration: 1.1, ease: 'back.out(1.8)' }, 0.8);
   }
   function hidePreloader() {
     if (!preloader) { heroIntro(); return; }
     if (!hasGsap || reduce) { preloader.remove(); return; }
-    gsap.to(preloader, {
-      clipPath: 'inset(0 0 100% 0)', duration: 1, ease: 'expo.inOut',
-      onComplete: () => preloader.remove()
-    });
+    gsap.to(preloader, { clipPath: 'inset(0 0 100% 0)', duration: 1, ease: 'expo.inOut', onComplete: () => preloader.remove() });
     gsap.delayedCall(0.35, heroIntro);
   }
   safe('preloader', () => {
@@ -161,10 +219,7 @@
     const started = performance.now();
     gsap.to(state, {
       v: 100, duration: 1.5, ease: 'power2.inOut',
-      onUpdate: () => {
-        count.textContent = Math.round(state.v);
-        gsap.set(path, { strokeDashoffset: 1 - state.v / 100 });
-      },
+      onUpdate: () => { count.textContent = Math.round(state.v); gsap.set(path, { strokeDashoffset: 1 - state.v / 100 }); },
       onComplete: () => {
         const wait = () => (loaded || performance.now() - started > 2600) ? hidePreloader() : setTimeout(wait, 80);
         wait();
@@ -172,23 +227,33 @@
     });
   });
 
-  /* ---------- Первый экран: капсула раскрывается в полный экран ---------- */
+  /* ---------- Первый экран: капсула раскрывается, заголовок уезжает целиком ---------- */
   safe('hero-pin', () => {
     if (!hasGsap || reduce || !isDesktop()) return;
     root.classList.add('has-pin');
     const stage = $('.hero__stage');
     const media = $('.hero__media');
+    // Сколько линии нужно проехать, чтобы полностью уйти за край экрана (без учёта текущего сдвига)
+    const offLeft = (line) => {
+      const r = $('.split', line).getBoundingClientRect();
+      return -(r.right - gsap.getProperty(line, 'x') + 80);
+    };
+    const offRight = (line) => {
+      const r = $('.split', line).getBoundingClientRect();
+      return window.innerWidth - (r.left - gsap.getProperty(line, 'x')) + 80;
+    };
+    const l1 = $('.hero__line--1'), l2 = $('.hero__line--2'), l3 = $('.hero__line--3');
     const tl = gsap.timeline({
       defaults: { ease: 'none' },
       scrollTrigger: { trigger: '.hero', start: 'top top', end: '+=110%', pin: true, scrub: 0.8, invalidateOnRefresh: true }
     });
     tl.to(['.hero__kicker', '.hero__bottom'], { opacity: 0, y: -40, duration: 0.25 }, 0)
-      .to(['.hero__sticker', '.hero__badge'], { opacity: 0, duration: 0.15 }, 0)
+      .to('.hero__badge', { opacity: 0, duration: 0.15 }, 0)
       .to(stage, { width: () => window.innerWidth, height: () => window.innerHeight, top: '50%', duration: 1 }, 0)
       .fromTo(media, { borderRadius: () => stage.offsetWidth / 2 }, { borderRadius: 0, duration: 1 }, 0)
-      .to('.hero__line--1', { x: () => -window.innerWidth * 0.55, duration: 1 }, 0)
-      .to('.hero__line--2', { x: () => window.innerWidth * 0.55, duration: 1 }, 0)
-      .to('.hero__line--3', { x: () => -window.innerWidth * 0.55, duration: 1 }, 0)
+      .to(l1, { x: () => offLeft(l1), duration: 0.85 }, 0)
+      .to(l2, { x: () => offRight(l2), duration: 0.85 }, 0)
+      .to(l3, { x: () => offLeft(l3), duration: 0.85 }, 0)
       .to('.hero__shade', { opacity: 0.5, duration: 0.5 }, 0.5)
       .to('.hero__statement', { opacity: 1, duration: 0.3 }, 0.72);
   });
@@ -238,6 +303,16 @@
       prepDraw(scrib);
       gsap.to(scrib, { strokeDashoffset: 0, ease: 'none', scrollTrigger: { trigger: '.free', start: 'top 85%', end: 'bottom 40%', scrub: 0.6 } });
     }
+    // Стерильность: галочки ставятся по мере прокрутки
+    $$('.safe__item').forEach((item) => {
+      const p = $('.safe__check path', item);
+      const c = $('.safe__check circle', item);
+      prepDraw(p);
+      const tl = gsap.timeline({ scrollTrigger: { trigger: item, start: 'top 78%' } });
+      tl.to(c, { stroke: '#FF3B21', duration: 0.4 })
+        .to(p, { strokeDashoffset: 0, duration: 0.6, ease: 'power2.out' }, 0.1)
+        .from($('h3', item), { x: -20, opacity: 0, duration: 0.6, ease: 'expo.out' }, 0);
+    });
   });
 
   /* ---------- Обо мне ---------- */
@@ -249,14 +324,11 @@
     });
     gsap.fromTo('.about__img img', { scale: 1.25 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.about__photo', start: 'top bottom', end: 'bottom top', scrub: true } });
     const words = $$('.about__big .w');
-    if (words.length) {
-      gsap.to(words, { opacity: 1, stagger: 0.06, ease: 'none', scrollTrigger: { trigger: '.about__big', start: 'top 78%', end: 'bottom 48%', scrub: true } });
-    }
+    if (words.length) gsap.to(words, { opacity: 1, stagger: 0.06, ease: 'none', scrollTrigger: { trigger: '.about__big', start: 'top 78%', end: 'bottom 48%', scrub: true } });
   });
 
   /* ---------- Видео: играть только когда видно ---------- */
   safe('videos', () => {
-    const vids = $$('video');
     if (!('IntersectionObserver' in window)) return;
     const io = new IntersectionObserver((entries) => {
       entries.forEach((en) => {
@@ -268,22 +340,36 @@
         } else if (!v.paused) v.pause();
       });
     }, { threshold: 0.2 });
-    vids.forEach((v) => { if (!v.closest('dialog')) io.observe(v); });
+    $$('video').forEach((v) => { if (!v.closest('dialog')) io.observe(v); });
   });
 
-  /* ---------- Работы: горизонтальная лента ---------- */
+  /* ---------- Цветные работы: колонки едут с разной скоростью ---------- */
+  safe('featured', () => {
+    if (!hasGsap || reduce || !isDesktop()) return;
+    $$('.feat__col').forEach((col) => {
+      const k = Number(col.dataset.speed) || 0;
+      gsap.fromTo(col, { y: () => k * 12 }, { y: () => -k * 12, ease: 'none', scrollTrigger: { trigger: '.feat', start: 'top bottom', end: 'bottom top', scrub: true, invalidateOnRefresh: true } });
+    });
+    $$('.feat__item').forEach((item) => {
+      gsap.fromTo($('.feat__btn', item), { clipPath: 'inset(18% 18% 18% 18% round 22px)' }, {
+        clipPath: 'inset(0% 0% 0% 0% round 22px)', duration: 1.3, ease: 'expo.out', clearProps: 'clipPath',
+        scrollTrigger: { trigger: item, start: 'top 88%' }
+      });
+    });
+  });
+
+  /* ---------- Остальные работы: горизонтальная лента ---------- */
   safe('works', () => {
     const viewport = $('.works__viewport');
     const track = $('.works__track');
     const bar = $('.works__progress span');
     if (!viewport || !track) return;
-
     if (hasGsap && !reduce && isDesktop()) {
       const dist = () => Math.max(0, track.scrollWidth - viewport.clientWidth);
       gsap.to(track, {
         x: () => -dist(), ease: 'none',
         scrollTrigger: {
-          trigger: '.works', start: 'top top', end: () => '+=' + dist(), pin: true, scrub: 0.8, invalidateOnRefresh: true,
+          trigger: '.ribbon', start: 'top top', end: () => '+=' + dist(), pin: true, scrub: 0.8, invalidateOnRefresh: true,
           onUpdate: (self) => { if (bar) bar.style.transform = 'scaleX(' + self.progress + ')'; }
         }
       });
@@ -306,19 +392,37 @@
     }
   });
 
+  /* ---------- Курсор (живёт в body, а при открытом окне — внутри него, чтобы не пропадал) ---------- */
+  const cursorEl = $('.cursor');
+  const cursorHome = (dlg) => { if (cursorEl && root.classList.contains('has-cursor')) (dlg || document.body).appendChild(cursorEl); };
+
+  /* ---------- Общие правила для окон (лайтбокс, форма) ---------- */
+  function wireDialog(dlg, onClose) {
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+    $$('[data-close]', dlg).forEach((b) => b.addEventListener('click', () => dlg.close()));
+    dlg.addEventListener('close', () => { if (lenis) lenis.start(); cursorHome(); if (onClose) onClose(); });
+  }
+  function openDialog(dlg) {
+    if (typeof dlg.showModal !== 'function') return false;
+    dlg.showModal();
+    if (lenis) lenis.stop();
+    cursorHome(dlg);
+    return true;
+  }
+
   /* ---------- Лайтбокс ---------- */
   safe('lightbox', () => {
     const dlg = $('#lb');
-    if (!dlg || typeof dlg.showModal !== 'function') return;
+    if (!dlg) return;
     const stage = $('.lb__stage', dlg);
     const cap = $('.lb__cap', dlg);
-    const cards = $$('.works__track .card');
+    const items = $$('[data-lb]');
     let idx = 0;
     const show = (i) => {
-      idx = (i + cards.length) % cards.length;
-      const card = cards[idx];
-      const img = $('img', card);
-      const vid = $('video', card);
+      idx = (i + items.length) % items.length;
+      const item = items[idx];
+      const img = $('img', item);
+      const vid = $('video', item);
       stage.textContent = '';
       let el;
       if (vid) {
@@ -332,14 +436,10 @@
         el.alt = img.alt;
       }
       stage.appendChild(el);
-      cap.textContent = $('.card__cap', card).textContent;
+      cap.textContent = item.dataset.cap || '';
       if (hasGsap && !reduce) gsap.fromTo(el, { opacity: 0, scale: 0.96 }, { opacity: 1, scale: 1, duration: 0.5, ease: 'expo.out' });
     };
-    cards.forEach((card, i) => $('.card__btn', card).addEventListener('click', () => {
-      show(i);
-      dlg.showModal();
-      if (lenis) lenis.stop();
-    }));
+    items.forEach((item, i) => item.addEventListener('click', () => { show(i); openDialog(dlg); }));
     $('.lb__prev', dlg).addEventListener('click', () => show(idx - 1));
     $('.lb__next', dlg).addEventListener('click', () => show(idx + 1));
     $('.lb__close', dlg).addEventListener('click', () => dlg.close());
@@ -347,8 +447,85 @@
       if (e.key === 'ArrowRight') show(idx + 1);
       if (e.key === 'ArrowLeft') show(idx - 1);
     });
-    dlg.addEventListener('click', (e) => { if (e.target === dlg || e.target === stage) dlg.close(); });
-    dlg.addEventListener('close', () => { stage.textContent = ''; if (lenis) lenis.start(); });
+    stage.addEventListener('click', (e) => { if (e.target === stage) dlg.close(); });
+    wireDialog(dlg, () => { stage.textContent = ''; });
+  });
+
+  /* ---------- Модалка с формой записи ---------- */
+  safe('modal', () => {
+    const dlg = $('#book-modal');
+    const form = $('#mform');
+    if (!dlg || !form) return;
+    const formBox = $('.modal__form', dlg);
+    const done = $('.modal__done', dlg);
+    const status = $('.mform__status', form);
+    const TYPES = { idea: 'тату по моей идее', design: 'тату по одному из твоих дизайнов', freehand: 'фрихенд', gift: 'подарочный сертификат' };
+
+    $$('[data-modal]').forEach((b) => b.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (menu && !menu.hidden) setMenu(false);
+      const t = form.querySelector('input[name="mtype"][value="' + b.dataset.modal + '"]');
+      if (t) t.checked = true;
+      formBox.hidden = false; done.hidden = true; status.textContent = '';
+      openDialog(dlg);
+      if (hasGsap && !reduce) gsap.fromTo('.modal__box', { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: 'expo.out' });
+    }));
+    wireDialog(dlg);
+
+    const fieldOf = (el) => el.closest('.field, .check');
+    const check = () => {
+      let first = null;
+      ['name', 'contact'].forEach((n) => {
+        const el = form.elements[n];
+        const bad = !el.value.trim();
+        fieldOf(el).classList.toggle('is-error', bad);
+        el.setAttribute('aria-invalid', String(bad));
+        if (bad && !first) first = el;
+      });
+      const c = form.elements.consent;
+      fieldOf(c).classList.toggle('is-error', !c.checked);
+      if (!c.checked && !first) first = c;
+      if (first) first.focus();
+      return !first;
+    };
+    $$('input, textarea', form).forEach((el) => el.addEventListener('input', () => {
+      const f = fieldOf(el);
+      if (f && f.classList.contains('is-error')) { f.classList.remove('is-error'); el.removeAttribute('aria-invalid'); }
+    }));
+
+    const compose = () => {
+      const d = new FormData(form);
+      const idea = String(d.get('idea') || '').trim();
+      return 'Привет, Лёха! Меня зовут ' + String(d.get('name')).trim() + '. Хочу ' + TYPES[d.get('mtype')] + '.' +
+        (idea ? '\nИдея: ' + idea : '') + '\nКонтакт для связи: ' + String(d.get('contact')).trim();
+    };
+    const fallback = async (lead) => {
+      const ok = await copyText(compose());
+      status.textContent = lead + (ok ? ' Текст заявки скопирован — ' : ' ');
+      const a = document.createElement('a');
+      a.href = DIRECT; a.target = '_blank'; a.rel = 'noopener';
+      a.textContent = ok ? 'вставь его в Direct' : 'напиши в Direct';
+      status.appendChild(a);
+      status.appendChild(document.createTextNode('.'));
+    };
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      status.textContent = '';
+      if (!check()) return;
+      const endpoint = form.dataset.endpoint;
+      if (!endpoint) { await fallback('Форма пока не подключена к обработчику.'); return; }
+      const btn = $('.mform__submit', form);
+      btn.disabled = true;
+      try {
+        const res = await fetch(endpoint, { method: 'POST', body: new FormData(form) });
+        if (!res.ok) throw new Error(String(res.status));
+        formBox.hidden = true; done.hidden = false;
+        form.reset();
+      } catch (err) {
+        await fallback('Не получилось отправить заявку.');
+      } finally { btn.disabled = false; }
+    });
   });
 
   /* ---------- Фрихенд: параллакс ---------- */
@@ -358,7 +535,7 @@
     gsap.fromTo('.free__img--a img', { scale: 1.18 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.free__media', start: 'top bottom', end: 'bottom top', scrub: true } });
   });
 
-  /* ---------- Почему я: картинка за курсором ---------- */
+  /* ---------- Почему я: картинка за курсором (только при реальном наведении) ---------- */
   safe('why', () => {
     const float = $('.why__float');
     const list = $('.why__list');
@@ -367,13 +544,39 @@
     $$('.why__row').forEach((r) => { const i = new Image(); i.src = r.dataset.img; });
     const xTo = gsap.quickTo(float, 'x', { duration: 0.5, ease: 'power3' });
     const yTo = gsap.quickTo(float, 'y', { duration: 0.5, ease: 'power3' });
-    gsap.set(float, { scale: 0.6 });
-    list.addEventListener('mousemove', (e) => { xTo(e.clientX + 28); yTo(e.clientY - 160); });
-    $$('.why__row').forEach((row) => row.addEventListener('mouseenter', () => {
-      if (img.getAttribute('src') !== row.dataset.img) img.src = row.dataset.img;
-      gsap.to(float, { autoAlpha: 1, scale: 1, rotation: gsap.utils.random(-7, 7), duration: 0.5, ease: 'expo.out' });
-    }));
-    list.addEventListener('mouseleave', () => gsap.to(float, { autoAlpha: 0, scale: 0.6, duration: 0.4, ease: 'power3.out' }));
+    gsap.set(float, { scale: 0.6, autoAlpha: 0 });
+    let shown = false;
+    let cur = null;
+    const pos = { x: 0, y: 0 };
+    const show = (row) => {
+      if (row !== cur) {
+        cur = row;
+        if (img.getAttribute('src') !== row.dataset.img) img.src = row.dataset.img;
+        gsap.to(float, { rotation: gsap.utils.random(-7, 7), duration: 0.5, ease: 'expo.out' });
+      }
+      if (!shown) { shown = true; gsap.to(float, { autoAlpha: 1, scale: 1, duration: 0.5, ease: 'expo.out', overwrite: 'auto' }); }
+    };
+    const hide = () => {
+      if (!shown) return;
+      shown = false; cur = null;
+      gsap.to(float, { autoAlpha: 0, scale: 0.6, duration: 0.3, ease: 'power3.out', overwrite: 'auto' });
+    };
+    window.addEventListener('mousemove', (e) => {
+      pos.x = e.clientX; pos.y = e.clientY;
+      xTo(e.clientX + 28); yTo(e.clientY - 160);
+      if (autoScrolling) { hide(); return; }
+      const row = e.target.closest && e.target.closest('.why__row');
+      row ? show(row) : hide();
+    }, { passive: true });
+    // Страница прокручивается под неподвижной мышью: проверяем, что под курсором
+    window.addEventListener('scroll', () => {
+      if (!shown) return;
+      if (autoScrolling) { hide(); return; }
+      const el = document.elementFromPoint(pos.x, pos.y);
+      const row = el && el.closest('.why__row');
+      row ? show(row) : hide();
+    }, { passive: true });
+    document.addEventListener('mouseleave', hide);
   });
 
   /* ---------- Как проходит: карточки стопкой ---------- */
@@ -383,29 +586,31 @@
     cards.forEach((card, i) => {
       const next = cards[i + 1];
       if (!next) return;
-      gsap.to(card, {
-        scale: 0.92, ease: 'none',
-        scrollTrigger: { trigger: next, start: 'top bottom', end: 'top 30%', scrub: true }
-      });
+      gsap.to(card, { scale: 0.92, ease: 'none', scrollTrigger: { trigger: next, start: 'top bottom', end: 'top 30%', scrub: true } });
     });
+  });
+
+  /* ---------- Отзывы: карточки встают одна за другой ---------- */
+  safe('reviews', () => {
+    if (!hasGsap || reduce) return;
+    gsap.from('.rev', { yPercent: 30, opacity: 0, rotation: (i) => [-4, 3, -2][i % 3], duration: 1, ease: 'expo.out', stagger: 0.12, clearProps: 'opacity,rotation', scrollTrigger: { trigger: '.reviews__list', start: 'top 82%' } });
   });
 
   /* ---------- Цены: счётчики и «наклейки» ---------- */
   safe('prices', () => {
-    if (!hasGsap || reduce) return;
+    const items = $$('.flash__item');
+    const ready = () => items.forEach((el) => el.classList.add('is-ready'));
+    if (!hasGsap || reduce) { ready(); return; }
     $$('[data-count]').forEach((el) => {
       const to = Number(el.dataset.count);
       const o = { v: 0 };
-      gsap.to(o, {
-        v: to, duration: 1.4, ease: 'power3.out',
-        scrollTrigger: { trigger: el, start: 'top 85%' },
-        onUpdate: () => { el.textContent = Math.round(o.v); }
-      });
+      gsap.to(o, { v: to, duration: 1.4, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 85%' }, onUpdate: () => { el.textContent = Math.round(o.v); } });
     });
-    gsap.from('.flash__item', {
-      y: 80, rotation: (i) => [8, -6, 10][i % 3], scale: 1.08, opacity: 0, duration: 1, ease: 'back.out(1.4)', stagger: 0.12,
-      clearProps: 'transform,opacity',
-      scrollTrigger: { trigger: '.flash', start: 'top 80%' }
+    // Ховер включается только после появления, чтобы CSS-переход не спорил с анимацией
+    gsap.from(items, {
+      y: 70, opacity: 0, duration: 0.9, ease: 'expo.out', stagger: 0.12, clearProps: 'transform,opacity',
+      scrollTrigger: { trigger: '.flash', start: 'top 82%' },
+      onComplete: ready
     });
   });
 
@@ -427,12 +632,13 @@
     });
   });
 
-  /* ---------- Новый год: таймер и наклон фото ---------- */
+  /* ---------- Новый год: таймер ---------- */
   safe('gift', () => {
     const deadline = new Date('2026-12-31T23:59:59+02:00').getTime();
     const cells = { d: $('[data-t="d"]'), h: $('[data-t="h"]'), m: $('[data-t="m"]'), s: $('[data-t="s"]') };
     const raffle = $('.gift__raffle');
     const pad = (n) => String(n).padStart(2, '0');
+    let timer = 0;
     const tick = () => {
       const diff = deadline - Date.now();
       if (diff <= 0) { if (raffle) raffle.hidden = true; clearInterval(timer); return; }
@@ -442,20 +648,8 @@
       cells.m.textContent = pad(Math.floor((s % 3600) / 60));
       cells.s.textContent = pad(s % 60);
     };
-    const timer = setInterval(tick, 1000);
+    timer = setInterval(tick, 1000);
     tick();
-
-    const photo = $('.gift__photo');
-    const tilt = $('.gift__tilt');
-    if (photo && tilt && fine && hasGsap && !reduce) {
-      photo.addEventListener('mousemove', (e) => {
-        const r = photo.getBoundingClientRect();
-        const px = (e.clientX - r.left) / r.width - 0.5;
-        const py = (e.clientY - r.top) / r.height - 0.5;
-        gsap.to(tilt, { rotationY: px * 18, rotationX: -py * 18, duration: 0.6, ease: 'power3.out' });
-      });
-      photo.addEventListener('mouseleave', () => gsap.to(tilt, { rotationY: 0, rotationX: 0, duration: 0.8, ease: 'elastic.out(1, .5)' }));
-    }
   });
 
   /* ---------- Конструктор сообщения ---------- */
@@ -485,35 +679,24 @@
       $$('[data-for="gift"]', form).forEach((f) => { f.hidden = !isGift; });
       ideaLabel.firstChild.textContent = isGift ? 'Пара слов о том, кому даришь ' : 'Пару слов об идее ';
       ideaField.placeholder = isGift ? 'Например: для сестры, давно мечтает о тату с котом' : 'Например: кит, который держит на спине маленький город';
-
       let text;
       if (isGift) {
         const sum = val('sum');
-        const sumText = sum === '450' ? 'Full Day (450€)' : sum + '€';
-        text = 'Привет, Лёха! Хочу подарочный сертификат на ' + sumText + '.' +
-          (idea ? '\nО получателе: ' + idea : '') +
-          '\nКак его оформить и оплатить?';
+        text = 'Привет, Лёха! Хочу подарочный сертификат на ' + (sum === '450' ? 'Full Day (450€)' : sum + '€') + '.' +
+          (idea ? '\nО получателе: ' + idea : '') + '\nКак его оформить и оплатить?';
         estEl.textContent = sum + '€';
         estNote.textContent = 'Номинал сертификата';
       } else {
         const size = SIZE[val('size')] || SIZE.small;
         const place = val('place') === 'unknown' ? 'пока думаю — подскажешь?' : val('place');
-        const color = COLOR[val('color')] || '';
         const intro = {
           idea: 'Хочу тату по своей идее' + (idea ? ': ' + idea : '') + '.',
           design: 'Хочу тату по одному из твоих дизайнов.' + (idea ? '\nПожелания: ' + idea : ''),
           freehand: 'Хочу фрихенд.' + (idea ? '\nИдея: ' + idea : '')
         }[type];
-        const outro = {
-          idea: 'Когда есть свободные даты?',
-          design: 'Покажешь, какие эскизы есть сейчас?',
-          freehand: 'Когда можно записаться?'
-        }[type];
-        text = 'Привет, Лёха! ' + intro +
-          '\nРазмер: ' + size.text + '.' +
-          '\nМесто: ' + place + (place.endsWith('?') ? '' : '.') +
-          '\nЦвет: ' + color + '.' +
-          '\n' + outro;
+        const outro = { idea: 'Когда есть свободные даты?', design: 'Покажешь, какие эскизы есть сейчас?', freehand: 'Когда можно записаться?' }[type];
+        text = 'Привет, Лёха! ' + intro + '\nРазмер: ' + size.text + '.' + '\nМесто: ' + place + (place.endsWith('?') ? '' : '.') +
+          '\nЦвет: ' + (COLOR[val('color')] || '') + '.' + '\n' + outro;
         estEl.textContent = size.est;
         estNote.textContent = size.note;
       }
@@ -524,45 +707,26 @@
     let lastType = val('type');
     form.addEventListener('change', () => {
       build();
-      const t = val('type');
       if (hasGsap && !reduce) gsap.fromTo(msgEl, { scale: 0.97, opacity: 0.6 }, { scale: 1, opacity: 1, duration: 0.4, ease: 'back.out(2)' });
+      const t = val('type');
       if (t !== lastType) { lastType = t; if (hasGsap) ScrollTrigger.refresh(); }
     });
     ideaField.addEventListener('input', build);
     build();
 
-    async function copyText() {
-      const text = build();
-      try {
-        await navigator.clipboard.writeText(text);
-        hint.textContent = 'Текст скопирован — вставь его в сообщение в Direct.';
-        return true;
-      } catch (e) {
-        try {
-          const ta = document.createElement('textarea');
-          ta.value = text;
-          ta.setAttribute('readonly', '');
-          ta.style.position = 'fixed'; ta.style.opacity = '0';
-          document.body.appendChild(ta);
-          ta.select();
-          const ok = document.execCommand('copy');
-          ta.remove();
-          if (ok) { hint.textContent = 'Текст скопирован — вставь его в сообщение в Direct.'; return true; }
-        } catch (e2) { /* ниже — ручной вариант */ }
-        const range = document.createRange();
-        range.selectNodeContents(msgEl);
-        const sel = window.getSelection();
-        sel.removeAllRanges();
-        sel.addRange(range);
-        hint.textContent = 'Скопировать автоматически не получилось — текст выделен, скопируй его вручную.';
-        return false;
-      }
+    async function copyMsg() {
+      const ok = await copyText(build());
+      if (ok) { hint.textContent = 'Текст скопирован — вставь его в сообщение в Direct.'; return; }
+      const range = document.createRange();
+      range.selectNodeContents(msgEl);
+      const sel = window.getSelection();
+      sel.removeAllRanges(); sel.addRange(range);
+      hint.textContent = 'Скопировать автоматически не получилось — текст выделен, скопируй его вручную.';
     }
-    $('#copy').addEventListener('click', copyText);
-    $('#send').addEventListener('click', () => { copyText(); });
+    $('#copy').addEventListener('click', copyMsg);
+    $('#send').addEventListener('click', () => { copyMsg(); });
     $('#send').setAttribute('href', DIRECT);
 
-    // Кнопки «Хочу фрихенд», «Заказать сертификат» и т. п. выбирают вариант в конструкторе
     $$('[data-prefill]').forEach((a) => a.addEventListener('click', () => {
       const input = form.querySelector('input[name="type"][value="' + a.dataset.prefill + '"]');
       if (input) { input.checked = true; form.dispatchEvent(new Event('change')); }
@@ -582,45 +746,32 @@
         const r = l.getBoundingClientRect();
         const dx = e.clientX - (r.left + r.width / 2);
         const k = Math.max(0, 1 - Math.abs(dx) / (window.innerWidth * 0.3));
-        gsap.to(l, { y: -k * 70, rotation: k * (dx > 0 ? -6 : 6), color: k > 0.6 ? '#FF3B21' : '#F2E8DC', duration: 0.6, ease: 'power3.out' });
+        gsap.to(l, { y: -k * 50, rotation: k * (dx > 0 ? -6 : 6), color: k > 0.6 ? '#FF3B21' : '#F2E8DC', duration: 0.6, ease: 'power3.out' });
       });
     });
     ftr.addEventListener('mouseleave', () => gsap.to(letters, { y: 0, rotation: 0, color: '#F2E8DC', duration: 0.9, ease: 'elastic.out(1, .5)' }));
   });
 
-  /* ---------- Магнитные кнопки ---------- */
-  safe('magnetic', () => {
-    if (!fine || !hasGsap || reduce) return;
-    $$('[data-magnetic]').forEach((el) => {
-      el.addEventListener('mousemove', (e) => {
-        const r = el.getBoundingClientRect();
-        gsap.to(el, { x: (e.clientX - r.left - r.width / 2) * 0.3, y: (e.clientY - r.top - r.height / 2) * 0.4, duration: 0.5, ease: 'power3.out' });
-      });
-      el.addEventListener('mouseleave', () => gsap.to(el, { x: 0, y: 0, duration: 0.8, ease: 'elastic.out(1, .4)' }));
-    });
-  });
-
   /* ---------- Курсор ---------- */
   safe('cursor', () => {
-    if (!fine || !hasGsap || reduce) return;
-    const cur = $('.cursor');
-    if (!cur) return;
+    if (!fine || !hasGsap || reduce || !cursorEl) return;
     root.classList.add('has-cursor');
-    const dot = $('.cursor__dot', cur);
-    const ring = $('.cursor__ring', cur);
-    const label = $('.cursor__label', cur);
+    const dot = $('.cursor__dot', cursorEl);
+    const ring = $('.cursor__ring', cursorEl);
+    const label = $('.cursor__label', cursorEl);
     const dx = gsap.quickTo(dot, 'x', { duration: 0.08 });
     const dy = gsap.quickTo(dot, 'y', { duration: 0.08 });
     const rx = gsap.quickTo(ring, 'x', { duration: 0.4, ease: 'power3' });
     const ry = gsap.quickTo(ring, 'y', { duration: 0.4, ease: 'power3' });
-    window.addEventListener('mousemove', (e) => { dx(e.clientX); dy(e.clientY); rx(e.clientX); ry(e.clientY); cur.style.opacity = '1'; });
-    document.addEventListener('mouseleave', () => { cur.style.opacity = '0'; });
+    window.addEventListener('mousemove', (e) => { dx(e.clientX); dy(e.clientY); rx(e.clientX); ry(e.clientY); cursorEl.style.opacity = '1'; });
+    document.addEventListener('mouseleave', () => { cursorEl.style.opacity = '0'; });
     document.addEventListener('mouseover', (e) => {
       const lab = e.target.closest('[data-cursor]');
       const link = e.target.closest('a, button, label, summary');
-      cur.classList.toggle('is-label', !!lab);
-      cur.classList.toggle('is-link', !lab && !!link);
-      label.textContent = lab ? lab.dataset.cursor : '';
+      const inDialog = !!e.target.closest('dialog');
+      cursorEl.classList.toggle('is-label', !!lab && !inDialog);
+      cursorEl.classList.toggle('is-link', !(lab && !inDialog) && !!link);
+      label.textContent = lab && !inDialog ? lab.dataset.cursor : '';
     });
   });
 
@@ -640,7 +791,6 @@
     window.addEventListener('load', () => ScrollTrigger.refresh());
     let w = window.innerWidth;
     window.addEventListener('resize', () => {
-      // Смена режима (десктоп ↔ мобайл) требует перестроить пины
       if ((w > 900) !== (window.innerWidth > 900)) window.location.reload();
       w = window.innerWidth;
     });
