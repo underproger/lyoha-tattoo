@@ -255,7 +255,7 @@
     const l1 = $('.hero__line--1'), l2 = $('.hero__line--2'), l3 = $('.hero__line--3');
     const tl = gsap.timeline({
       defaults: { ease: 'none' },
-      scrollTrigger: { trigger: '.hero', start: 'top top', end: '+=110%', pin: true, scrub: 0.8, invalidateOnRefresh: true }
+      scrollTrigger: { trigger: '.hero', start: 'top top', end: '+=110%', pin: true, scrub: 0.8, invalidateOnRefresh: true, refreshPriority: 2 }
     });
     tl.to(['.hero__kicker', '.hero__bottom'], { opacity: 0, y: -40, duration: 0.25 }, 0)
       .to('.hero__badge', { opacity: 0, duration: 0.15 }, 0)
@@ -430,7 +430,7 @@
       gsap.to(track, {
         x: () => -dist(), ease: 'none',
         scrollTrigger: {
-          trigger: '.ribbon', start: 'top top', end: () => '+=' + dist(), pin: true, scrub: 0.8, invalidateOnRefresh: true,
+          trigger: '.ribbon', start: 'top top', end: () => '+=' + dist(), pin: true, scrub: 0.8, invalidateOnRefresh: true, refreshPriority: 1,
           onUpdate: (self) => { if (bar) bar.style.transform = 'scaleX(' + self.progress + ')'; }
         }
       });
@@ -862,6 +862,10 @@
 
   /* ---------- Пересчёт после загрузки шрифтов и картинок ---------- */
   if (hasGsap) {
+    // Пины считаются первыми, остальные триггеры — в порядке появления на странице,
+    // иначе всё, что ниже закреплённой ленты, срабатывает раньше на её длину
+    ScrollTrigger.sort();
+    ScrollTrigger.refresh();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => ScrollTrigger.refresh());
     window.addEventListener('load', () => ScrollTrigger.refresh());
     let w = window.innerWidth;
