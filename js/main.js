@@ -562,6 +562,7 @@
     const note = $('.modal__note', dlg);
     const line = $('.modal__line path', dlg);
     const checkPath = $('.modal__check path', dlg);
+    const box = $('.modal__box', dlg); // анимируем коробку, а не сам dialog — иначе курсор внутри него съезжает и обрезается
     const TEXT = {
       gift: { h: 'Подарочный сертификат', lead: 'Оставь контакт — расскажу, как оформить и оплатить сертификат.', label: 'Сумма и для кого ', ph: 'Например: 200€, для сестры', img: 'img/voucher.webp', note: 'тату в подарок' },
       freehand: { h: 'Хочу фрихенд', lead: 'Оставь контакт — обсудим идею и подберём дату сеанса.', label: 'Идея ', ph: 'Где и примерно какого размера', img: 'img/freehand-back.webp', note: 'рисунок по форме тела' },
@@ -574,7 +575,7 @@
     const enter = () => {
       if (!anim) { if (line) line.style.strokeDashoffset = '0'; return; }
       gsap.timeline()
-        .fromTo(dlg, { y: 70, rotation: -3, scale: 0.94, opacity: 0 }, { y: 0, rotation: 0, scale: 1, opacity: 1, duration: 0.75, ease: 'back.out(1.3)' })
+        .fromTo(box, { y: 70, rotation: -3, scale: 0.94, opacity: 0 }, { y: 0, rotation: 0, scale: 1, opacity: 1, duration: 0.75, ease: 'back.out(1.3)', clearProps: 'transform' })
         .fromTo(img, { scale: 1.25 }, { scale: 1, duration: 1.4, ease: 'expo.out' }, 0)
         .fromTo(note, { scale: 0, rotation: -30 }, { scale: 1, rotation: -6, duration: 0.8, ease: 'back.out(2)' }, 0.35)
         .fromTo(title, { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: 'expo.out' }, 0.15)
@@ -584,7 +585,7 @@
     const leave = () => {
       if (!dlg.open) return;
       if (!anim) { dlg.close(); return; }
-      gsap.to(dlg, { y: 50, rotation: 2, scale: 0.96, opacity: 0, duration: 0.3, ease: 'power2.in', onComplete: () => dlg.close() });
+      gsap.to(box, { y: 50, rotation: 2, scale: 0.96, opacity: 0, duration: 0.3, ease: 'power2.in', onComplete: () => dlg.close() });
     };
     const showDone = () => {
       formBox.hidden = true; done.hidden = false;

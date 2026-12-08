@@ -456,9 +456,10 @@ button{font:inherit;color:inherit}
 .lb__btn{position:absolute;top:50%;translate:0 -50%}
 .lb__prev{left:24px}.lb__next{right:24px}
 .lb__close{position:absolute;right:24px;top:20px}
-.modal{width:min(900px,calc(100vw - 24px));max-height:calc(100dvh - 24px);margin:auto;padding:0;border:0;border-radius:30px;background:var(--ink-2);color:var(--bone);overflow:hidden;box-shadow:inset 0 0 0 1px var(--line),0 40px 80px rgba(0,0,0,.5)}
+/* Сам <dialog> — прозрачная оболочка без трансформов и обрезки: внутри неё живёт курсор. Анимируется .modal__box */
+.modal{width:min(900px,calc(100vw - 24px));max-height:calc(100dvh - 24px);margin:auto;padding:0;border:0;background:none;color:var(--bone);overflow:visible}
 .modal::backdrop{background:rgba(18,14,18,.8);backdrop-filter:blur(6px)}
-.modal__box{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+.modal__box{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);max-height:calc(100dvh - 24px);border-radius:30px;background:var(--ink-2);overflow:hidden;box-shadow:inset 0 0 0 1px var(--line),0 40px 80px rgba(0,0,0,.5)}
 .modal__aside{position:relative;overflow:hidden;background:#000}
 .modal__img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .modal__aside::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(18,14,18,.85),rgba(18,14,18,0) 55%)}
