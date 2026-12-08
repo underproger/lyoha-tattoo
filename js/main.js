@@ -12,7 +12,11 @@
   const DIRECT = 'https://ig.me/m/weerdwavesurfer';
 
   if (reduce) root.classList.add('reduced');
-  if (hasGsap) gsap.registerPlugin(ScrollTrigger);
+  if (hasGsap) {
+    gsap.registerPlugin(ScrollTrigger);
+    // На телефоне не пересчитывать пины, когда прячется/появляется адресная строка
+    ScrollTrigger.config({ ignoreMobileResize: true });
+  }
 
   const safe = (name, fn) => { try { fn(); } catch (e) { console.warn('[' + name + ']', e); } };
 
@@ -370,7 +374,9 @@
     const track = $('.works__track');
     const bar = $('.works__progress span');
     if (!viewport || !track) return;
-    if (hasGsap && !reduce && isDesktop()) {
+    // Лента едет вбок от вертикального скролла — на десктопе и на мобилке
+    if (hasGsap && !reduce) {
+      $('.ribbon').classList.add('is-pinned');
       const dist = () => Math.max(0, track.scrollWidth - viewport.clientWidth);
       gsap.to(track, {
         x: () => -dist(), ease: 'none',

@@ -238,14 +238,14 @@ button{font:inherit;color:inherit}
 .works__nav{display:flex;align-items:center;gap:16px}
 .works__progress{flex:1;height:2px;background:var(--line);border-radius:2px;overflow:hidden}
 .works__progress span{display:block;height:100%;width:100%;background:var(--accent);transform:scaleX(0);transform-origin:left}
-.has-pin .works__nav .round{display:none}
+.ribbon.is-pinned .works__nav .round{display:none}
 /* Десктоп: лента закреплена, размеры от высоты экрана, чтобы всё влезло */
-.has-pin .ribbon{min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding-block:calc(var(--hdr) + 8px) 28px}
-.has-pin .works__viewport{padding-block:30px 16px}
-.has-pin .card{width:auto}
-.has-pin .card__btn{width:auto;height:52svh;aspect-ratio:3/4}
-.has-pin .card:nth-child(4n) .card__btn{height:56svh;aspect-ratio:4/5}
-.has-pin .card:nth-child(3n+2){margin-top:5svh}
+.ribbon.is-pinned{min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding-block:calc(var(--hdr) + 8px) 28px}
+.ribbon.is-pinned .works__viewport{overflow:hidden;scroll-snap-type:none;padding-block:30px 16px}
+.ribbon.is-pinned .card{width:auto}
+.ribbon.is-pinned .card__btn{width:auto;height:52svh;aspect-ratio:3/4}
+.ribbon.is-pinned .card:nth-child(4n) .card__btn{height:56svh;aspect-ratio:4/5}
+.ribbon.is-pinned .card:nth-child(3n+2){margin-top:5svh}
 
 /* ---------- 5. Фрихенд ---------- */
 .free{position:relative;overflow:hidden}
@@ -484,7 +484,7 @@ button{font:inherit;color:inherit}
 }
 @media (max-width:1200px){
   .works__aside{max-width:300px}
-  .has-pin .works__head .h2{font-size:clamp(56px,8.6vw,120px)}
+  .works__head .h2{font-size:clamp(56px,8.6vw,120px)}
 }
 @media (max-width:900px){
   :root{--hdr:68px}
@@ -505,8 +505,11 @@ button{font:inherit;color:inherit}
   .safe__side .h2{font-size:10.4vw}
   .feat{grid-template-columns:repeat(2,minmax(0,1fr))}
   .feat__col{display:contents}
-  .feat__btn,.feat__col .feat__item .feat__btn{aspect-ratio:3/4}
-  .feat__item:nth-child(even){margin-top:0}
+  .feat .feat__btn{aspect-ratio:3/4!important}
+  .ribbon.is-pinned{padding-block:calc(var(--hdr) + 8px) 90px}
+  .ribbon.is-pinned .card__btn{height:min(52svh,120vw)}
+  .ribbon.is-pinned .card:nth-child(4n) .card__btn{height:min(54svh,124vw)}
+  .ribbon.is-pinned .card:nth-child(3n+2){margin-top:3svh}
   .reviews__list{grid-template-columns:minmax(0,1fr)}
   .rev{min-height:0}
   .rev:nth-child(2){transform:none}
