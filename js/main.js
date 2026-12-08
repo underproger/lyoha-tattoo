@@ -456,9 +456,11 @@
   const cursorHome = (dlg) => { if (cursorEl && root.classList.contains('has-cursor')) (dlg || document.body).appendChild(cursorEl); };
 
   /* ---------- Общие правила для окон (лайтбокс, форма) ---------- */
-  function wireDialog(dlg, onClose) {
-    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
-    $$('[data-close]', dlg).forEach((b) => b.addEventListener('click', () => dlg.close()));
+  function wireDialog(dlg, onClose, closer) {
+    const close = closer || (() => dlg.close());
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) close(); });
+    $$('[data-close]', dlg).forEach((b) => b.addEventListener('click', close));
+    if (closer) dlg.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
     dlg.addEventListener('close', () => { if (lenis) lenis.start(); cursorHome(); if (onClose) onClose(); });
   }
   function openDialog(dlg) {
@@ -523,9 +525,41 @@
     const lead = $('.modal__lead', formBox);
     const ideaLabel = $('.mform__idea-label', form);
     const idea = form.elements.idea;
+    const img = $('.modal__img', dlg);
+    const note = $('.modal__note', dlg);
+    const line = $('.modal__line path', dlg);
+    const checkPath = $('.modal__check path', dlg);
     const TEXT = {
-      gift: { h: 'Подарочный сертификат', lead: 'Оставь контакт — расскажу, как оформить и оплатить сертификат.', label: 'Сумма и для кого ', ph: 'Например: 200€, для сестры' },
-      other: { h: 'Запись на\u00A0сеанс', lead: 'Оставь контакт — свяжусь, обсудим идею, стоимость и дату.', label: 'Идея ', ph: 'Что, где и примерно какого размера' }
+      gift: { h: 'Подарочный сертификат', lead: 'Оставь контакт — расскажу, как оформить и оплатить сертификат.', label: 'Сумма и для кого ', ph: 'Например: 200€, для сестры', img: 'img/voucher.webp', note: 'тату в подарок' },
+      freehand: { h: 'Хочу фрихенд', lead: 'Оставь контакт — обсудим идею и подберём дату сеанса.', label: 'Идея ', ph: 'Где и примерно какого размера', img: 'img/freehand-back.webp', note: 'рисунок по форме тела' },
+      other: { h: 'Запись на\u00A0сеанс', lead: 'Оставь контакт — свяжусь, обсудим идею, стоимость и дату.', label: 'Идея ', ph: 'Что, где и примерно какого размера', img: 'img/works/oranges.webp', note: 'эскиз уже в цене' }
+    };
+    if (line) prepDraw(line);
+    if (checkPath) prepDraw(checkPath);
+    const anim = hasGsap && !reduce;
+    // Окно «прилетает» с поворотом, линия маркера рисуется под заголовком
+    const enter = () => {
+      if (!anim) { if (line) line.style.strokeDashoffset = '0'; return; }
+      gsap.timeline()
+        .fromTo(dlg, { y: 70, rotation: -3, scale: 0.94, opacity: 0 }, { y: 0, rotation: 0, scale: 1, opacity: 1, duration: 0.75, ease: 'back.out(1.3)' })
+        .fromTo(img, { scale: 1.25 }, { scale: 1, duration: 1.4, ease: 'expo.out' }, 0)
+        .fromTo(note, { scale: 0, rotation: -30 }, { scale: 1, rotation: -6, duration: 0.8, ease: 'back.out(2)' }, 0.35)
+        .fromTo(title, { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: 'expo.out' }, 0.15)
+        .fromTo(line, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.7, ease: 'power2.out' }, 0.4)
+        .fromTo([lead, form], { opacity: 0 }, { opacity: 1, duration: 0.6, stagger: 0.08 }, 0.3);
+    };
+    const leave = () => {
+      if (!dlg.open) return;
+      if (!anim) { dlg.close(); return; }
+      gsap.to(dlg, { y: 50, rotation: 2, scale: 0.96, opacity: 0, duration: 0.3, ease: 'power2.in', onComplete: () => dlg.close() });
+    };
+    const showDone = () => {
+      formBox.hidden = true; done.hidden = false;
+      if (anim) {
+        gsap.timeline()
+          .fromTo('.modal__check', { scale: 0.3, rotation: -120 }, { scale: 1, rotation: 0, duration: 0.8, ease: 'back.out(2)', transformOrigin: '50% 50%' })
+          .fromTo(checkPath, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.6, ease: 'power2.out' }, 0.25);
+      } else if (checkPath) checkPath.style.strokeDashoffset = '0';
     };
 
     $$('[data-modal]').forEach((b) => b.addEventListener('click', (e) => {
@@ -533,14 +567,16 @@
       if (menu && !menu.hidden) setMenu(false);
       const type = TYPES[b.dataset.modal] ? b.dataset.modal : 'idea';
       form.elements.mtype.value = type;
-      const t = TEXT[type === 'gift' ? 'gift' : 'other'];
+      const t = TEXT[type] || TEXT.other;
       title.textContent = t.h; lead.textContent = t.lead;
       ideaLabel.firstChild.textContent = t.label; idea.placeholder = t.ph;
+      if (img.getAttribute('src') !== t.img) img.src = t.img;
+      note.textContent = t.note;
       formBox.hidden = false; done.hidden = true; status.textContent = '';
       openDialog(dlg);
-      if (hasGsap && !reduce) gsap.fromTo('.modal__box', { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: 'expo.out' });
+      enter();
     }));
-    wireDialog(dlg);
+    wireDialog(dlg, null, leave);
 
     const fieldOf = (el) => el.closest('.field, .check');
     const check = () => {
@@ -590,7 +626,7 @@
       try {
         const res = await fetch(endpoint, { method: 'POST', body: new FormData(form) });
         if (!res.ok) throw new Error(String(res.status));
-        formBox.hidden = true; done.hidden = false;
+        showDone();
         form.reset();
       } catch (err) {
         await fallback('Не получилось отправить заявку.');
