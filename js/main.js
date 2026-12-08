@@ -218,22 +218,55 @@
   safe('preloader', () => {
     if (!preloader) return;
     if (!hasGsap || reduce) { hidePreloader(); return; }
+    preloader.style.animation = 'none'; // дальше управляет JS, CSS-страховка не нужна
     const count = $('.preloader__count', preloader);
-    const path = $('.preloader__line path', preloader);
-    path.setAttribute('pathLength', '1');
-    gsap.set(path, { strokeDasharray: 1, strokeDashoffset: 1 });
-    gsap.from('.preloader__word', { yPercent: 40, opacity: 0, duration: 0.8, ease: 'expo.out' });
-    const state = { v: 0 };
+    const chars = $$('.preloader__word > span', preloader);
+    const svg = $('.preloader__line', preloader);
+    const path = $('path', svg);
+    // Толщина линии в экранных пикселях: 4–8px в зависимости от ширины слова
+    const fitStroke = () => {
+      const w = svg.getBoundingClientRect().width || 400;
+      const px = Math.min(8, Math.max(4, w * 0.009));
+      path.style.strokeWidth = (px * 400 / w).toFixed(2);
+    };
+    fitStroke();
+    window.addEventListener('resize', fitStroke);
+
     let loaded = document.readyState === 'complete';
     window.addEventListener('load', () => { loaded = true; }, { once: true });
-    const started = performance.now();
-    gsap.to(state, {
-      v: 100, duration: 1.5, ease: 'power2.inOut',
-      onUpdate: () => { count.textContent = Math.round(state.v); gsap.set(path, { strokeDashoffset: 1 - state.v / 100 }); },
-      onComplete: () => {
-        const wait = () => (loaded || performance.now() - started > 2600) ? hidePreloader() : setTimeout(wait, 80);
-        wait();
-      }
+    const fontsReady = document.fonts && document.fonts.load
+      ? Promise.race([document.fonts.load('400 100px "Dela Gothic One"', 'ЛЁХА0123456789'), new Promise((r) => setTimeout(r, 900))])
+      : Promise.resolve();
+
+    let done = false;
+    const finish = () => {
+      if (done) return; done = true;
+      window.removeEventListener('resize', fitStroke);
+      // слово и линия уходят вверх; счётчик гаснет отдельно (он fixed — трансформ родителя сдвинул бы его)
+      gsap.to([$('.preloader__word', preloader), svg], { y: -40, opacity: 0, duration: 0.6, stagger: 0.05, ease: 'power3.in' });
+      gsap.to(count, { opacity: 0, duration: 0.4 });
+      gsap.delayedCall(0.25, hidePreloader);
+    };
+    setTimeout(finish, 6000); // страховка, если что-то пошло не так
+
+    fontsReady.catch(() => {}).then(() => {
+      fitStroke();
+      preloader.classList.add('is-go');
+      const state = { v: 0 };
+      const started = performance.now();
+      gsap.timeline()
+        .fromTo(chars, { yPercent: 105, y: 0 }, { yPercent: 0, duration: 0.9, stagger: 0.07, ease: 'expo.out' }, 0)
+        .to(state, {
+          v: 100, duration: 1.6, ease: 'power2.inOut',
+          onUpdate: () => {
+            count.textContent = Math.round(state.v);
+            path.style.strokeDashoffset = (1.05 * (1 - state.v / 100)).toFixed(4);
+          },
+          onComplete: () => {
+            const wait = () => (loaded || performance.now() - started > 3000) ? finish() : setTimeout(wait, 80);
+            wait();
+          }
+        }, 0.25);
     });
   });
 

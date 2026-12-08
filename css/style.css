@@ -87,11 +87,13 @@ button{font:inherit;color:inherit}
 /* ---------- Прелоадер ---------- */
 .preloader{position:fixed;inset:0;z-index:200;background:var(--ink);display:grid;place-items:center;animation:pre-out 0s 4s forwards}
 .no-js .preloader{display:none}
+.preloader.is-go .preloader__count{opacity:1}
 .preloader__inner{position:relative;text-align:center}
-.preloader__word{display:block;font:400 clamp(72px,16vw,240px)/.9 var(--f-display);text-transform:uppercase}
-.preloader__line{display:block;width:100%;height:clamp(18px,3vw,40px);margin-top:4px}
-.preloader__line path{fill:none;stroke:var(--accent);stroke-width:6;stroke-linecap:round;vector-effect:non-scaling-stroke}
-.preloader__count{position:fixed;right:var(--pad);bottom:24px;font:400 clamp(28px,4vw,56px)/1 var(--f-display);font-variant-numeric:tabular-nums}
+.preloader__word{display:flex;justify-content:center;font:400 clamp(72px,16vw,240px)/.9 var(--f-display);text-transform:uppercase;clip-path:inset(-40% -10% 0 -10%)}
+.preloader__word>span{display:block;transform:translateY(105%)}
+.preloader__line{display:block;width:100%;height:auto;aspect-ratio:400/30;margin-top:.18em;overflow:visible;font-size:clamp(72px,16vw,240px)}
+.preloader__line path{fill:none;stroke:var(--accent);stroke-width:3;stroke-linecap:round;stroke-dasharray:1 2;stroke-dashoffset:1.05}
+.preloader__count{position:fixed;right:var(--pad);bottom:24px;opacity:0;transition:opacity .4s;font:400 clamp(28px,4vw,56px)/1 var(--f-display);font-variant-numeric:tabular-nums}
 @keyframes pre-out{to{visibility:hidden;opacity:0}}
 
 /* ---------- Курсор и зерно ---------- */
