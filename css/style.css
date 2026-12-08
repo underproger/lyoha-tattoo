@@ -55,6 +55,9 @@ button{font:inherit;color:inherit}
 .wrap{width:100%;padding-inline:var(--pad)}
 .sec{padding-block:clamp(80px,10vw,150px)}
 .h2{margin:0;font:400 clamp(48px,8.4vw,136px)/.9 var(--f-display);text-transform:uppercase;letter-spacing:-.015em;text-wrap:balance}
+/* Слова заголовков для анимации появления (маска с запасом под Ё/Й) */
+.wm{display:inline-block;overflow:hidden;vertical-align:top;padding:.16em .05em .08em;margin:-.16em -.05em -.08em}
+.wi{display:inline-block}
 .hand{font-family:var(--f-hand);font-weight:600;color:var(--accent);line-height:1}
 .skip{position:fixed;left:16px;top:-80px;z-index:300;background:var(--bone);color:var(--ink);padding:12px 18px;border-radius:999px;font-weight:600;text-decoration:none}
 .skip:focus{top:16px}
@@ -268,9 +271,10 @@ button{font:inherit;color:inherit}
 /* ---------- 6. Почему я ---------- */
 .why__h{max-width:13ch}
 .why__list{list-style:none;margin:clamp(40px,5vw,64px) 0 0;padding:0;border-top:1px solid var(--line)}
-.why__row{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:baseline;padding:clamp(22px,2.6vw,34px) 0;border-bottom:1px solid var(--line)}
+.why__row{position:relative;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:baseline;padding:clamp(22px,2.6vw,34px) 0;border-bottom:1px solid var(--line)}
 .why__row h3{margin:0;font:400 clamp(24px,3vw,46px)/1 var(--f-display);text-transform:uppercase;transition:transform .5s var(--ease),color .3s}
 .why__row p{margin:0;color:var(--muted);max-width:44ch}
+.why__row::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--accent);transform:scaleX(var(--ln,0));transform-origin:left;opacity:var(--lo,1);pointer-events:none}
 @media (hover:hover){.why__row:hover h3{transform:translateX(22px);color:var(--accent)}}
 .why__float{position:fixed;left:0;top:0;z-index:40;width:240px;aspect-ratio:3/4;border-radius:18px;overflow:hidden;pointer-events:none;opacity:0;visibility:hidden}
 .why__float img{width:100%;height:100%;object-fit:cover}

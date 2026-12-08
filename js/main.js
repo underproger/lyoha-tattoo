@@ -313,15 +313,64 @@
       prepDraw(scrib);
       gsap.to(scrib, { strokeDashoffset: 0, ease: 'none', scrollTrigger: { trigger: '.free', start: 'top 85%', end: 'bottom 40%', scrub: 0.6 } });
     }
-    // Стерильность: галочки ставятся по мере прокрутки
+  });
+
+  /* ---------- Появление заголовков: слова выезжают из-под маски ---------- */
+  safe('reveal-headings', () => {
+    if (!hasGsap || reduce) return;
+    $$('.h2, .ribbon__h, .ftr__cta').forEach((h) => {
+      if (h.closest('.hero')) return;
+      const text = h.textContent.replace(/[ \t\n]+/g, ' ').trim();
+      h.setAttribute('aria-label', text);
+      h.textContent = '';
+      const inners = [];
+      text.split(' ').forEach((w, i, arr) => {
+        const m = document.createElement('span');
+        m.className = 'wm';
+        m.setAttribute('aria-hidden', 'true');
+        const s = document.createElement('span');
+        s.className = 'wi';
+        s.textContent = w;
+        m.appendChild(s);
+        h.appendChild(m);
+        inners.push(s);
+        if (i < arr.length - 1) h.appendChild(document.createTextNode(' '));
+      });
+      gsap.from(inners, {
+        yPercent: 115, rotation: 7, transformOrigin: '0% 100%', duration: 1.15, ease: 'expo.out', stagger: 0.07,
+        scrollTrigger: { trigger: h, start: 'top 88%' }
+      });
+    });
+  });
+
+  /* ---------- Почему со мной спокойно: строки появляются по одной ---------- */
+  safe('reveal-why', () => {
+    if (!hasGsap || reduce) return;
+    $$('.why__row').forEach((row) => {
+      const tl = gsap.timeline({ scrollTrigger: { trigger: row, start: 'top 88%' } });
+      // h3 двигаем только через clip-path: у него CSS-переход на transform для ховера
+      tl.to(row, { '--ln': 1, duration: 0.9, ease: 'expo.inOut' })
+        .from($('h3', row), { clipPath: 'inset(0% 100% 0% 0%)', duration: 1.1, ease: 'expo.out', clearProps: 'clipPath' }, 0.15)
+        .from($('p', row), { y: 22, opacity: 0, duration: 0.8, ease: 'expo.out' }, 0.35)
+        .to(row, { '--lo': 0, duration: 0.6, ease: 'power2.out' }, 1);
+    });
+  });
+
+  /* ---------- Стерильно и безопасно: пункт выезжает, кружок впрыгивает, ставится галочка ---------- */
+  safe('reveal-safety', () => {
+    if (!hasGsap || reduce) return;
     $$('.safe__item').forEach((item) => {
+      const svg = $('.safe__check', item);
       const p = $('.safe__check path', item);
       const c = $('.safe__check circle', item);
       prepDraw(p);
-      const tl = gsap.timeline({ scrollTrigger: { trigger: item, start: 'top 78%' } });
-      tl.to(c, { stroke: '#FF3B21', duration: 0.4 })
-        .to(p, { strokeDashoffset: 0, duration: 0.6, ease: 'power2.out' }, 0.1)
-        .from($('h3', item), { x: -20, opacity: 0, duration: 0.6, ease: 'expo.out' }, 0);
+      const tl = gsap.timeline({ scrollTrigger: { trigger: item, start: 'top 86%' } });
+      tl.from(item, { y: 50, opacity: 0, duration: 0.9, ease: 'expo.out' })
+        .from(svg, { scale: 0.3, rotation: -120, transformOrigin: '50% 50%', duration: 0.9, ease: 'back.out(2)' }, 0.1)
+        .to(c, { stroke: '#FF3B21', duration: 0.4 }, 0.35)
+        .to(p, { strokeDashoffset: 0, duration: 0.6, ease: 'power2.out' }, 0.45)
+        .from($('h3', item), { clipPath: 'inset(0% 100% 0% 0%)', duration: 1, ease: 'expo.out', clearProps: 'clipPath' }, 0.2)
+        .from($('p', item), { y: 18, opacity: 0, duration: 0.7, ease: 'expo.out' }, 0.4);
     });
   });
 
