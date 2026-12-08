@@ -349,10 +349,8 @@
     $$('.why__row').forEach((row) => {
       const tl = gsap.timeline({ scrollTrigger: { trigger: row, start: 'top 88%' } });
       // h3 двигаем только через clip-path: у него CSS-переход на transform для ховера
-      tl.to(row, { '--ln': 1, duration: 0.9, ease: 'expo.inOut' })
-        .from($('h3', row), { clipPath: 'inset(0% 100% 0% 0%)', duration: 1.1, ease: 'expo.out', clearProps: 'clipPath' }, 0.15)
-        .from($('p', row), { y: 22, opacity: 0, duration: 0.8, ease: 'expo.out' }, 0.35)
-        .to(row, { '--lo': 0, duration: 0.6, ease: 'power2.out' }, 1);
+      tl.from($('h3', row), { clipPath: 'inset(0% 100% 0% 0%)', duration: 1.1, ease: 'expo.out', clearProps: 'clipPath' })
+        .from($('p', row), { y: 22, opacity: 0, duration: 0.8, ease: 'expo.out' }, 0.2);
     });
   });
 
@@ -521,12 +519,23 @@
     const done = $('.modal__done', dlg);
     const status = $('.mform__status', form);
     const TYPES = { idea: 'тату по моей идее', design: 'тату по одному из твоих дизайнов', freehand: 'фрихенд', gift: 'подарочный сертификат' };
+    const title = $('#bm-title', dlg);
+    const lead = $('.modal__lead', formBox);
+    const ideaLabel = $('.mform__idea-label', form);
+    const idea = form.elements.idea;
+    const TEXT = {
+      gift: { h: 'Подарочный сертификат', lead: 'Оставь контакт — расскажу, как оформить и оплатить сертификат.', label: 'Сумма и для кого ', ph: 'Например: 200€, для сестры' },
+      other: { h: 'Запись на\u00A0сеанс', lead: 'Оставь контакт — свяжусь, обсудим идею, стоимость и дату.', label: 'Идея ', ph: 'Что, где и примерно какого размера' }
+    };
 
     $$('[data-modal]').forEach((b) => b.addEventListener('click', (e) => {
       e.preventDefault();
       if (menu && !menu.hidden) setMenu(false);
-      const t = form.querySelector('input[name="mtype"][value="' + b.dataset.modal + '"]');
-      if (t) t.checked = true;
+      const type = TYPES[b.dataset.modal] ? b.dataset.modal : 'idea';
+      form.elements.mtype.value = type;
+      const t = TEXT[type === 'gift' ? 'gift' : 'other'];
+      title.textContent = t.h; lead.textContent = t.lead;
+      ideaLabel.firstChild.textContent = t.label; idea.placeholder = t.ph;
       formBox.hidden = false; done.hidden = true; status.textContent = '';
       openDialog(dlg);
       if (hasGsap && !reduce) gsap.fromTo('.modal__box', { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: 'expo.out' });
@@ -850,9 +859,9 @@
     });
   });
 
-  /* ---------- Мобильная кнопка записи ---------- */
+  /* ---------- Мобильная кнопка Instagram: после первого экрана, кроме блока записи ---------- */
   safe('mcta', () => {
-    const btn = $('.mcta');
+    const btn = $('.igfab');
     if (!btn || !('IntersectionObserver' in window)) return;
     let heroIn = true, bookIn = false;
     const upd = () => btn.classList.toggle('is-on', !heroIn && !bookIn);

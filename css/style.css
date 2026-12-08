@@ -146,7 +146,7 @@ button{font:inherit;color:inherit}
 .menu__nav{display:flex;flex-direction:column;gap:6px}
 .menu__nav a{font:400 min(8.2vw,52px)/1.15 var(--f-display);text-transform:uppercase;text-decoration:none}
 .menu__cta{align-self:flex-start}
-.menu__ig{display:inline-flex;align-items:center;gap:10px;font-weight:600;text-decoration:none;color:var(--accent)}
+.menu__ig{margin-top:auto;padding-top:24px;display:inline-flex;align-items:center;gap:10px;font-weight:600;text-decoration:none;color:var(--accent)}
 
 /* ---------- 1. Hero ---------- */
 .hero{position:relative;isolation:isolate;min-height:100svh;overflow:hidden;background:var(--ink)}
@@ -274,7 +274,6 @@ button{font:inherit;color:inherit}
 .why__row{position:relative;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:baseline;padding:clamp(22px,2.6vw,34px) 0;border-bottom:1px solid var(--line)}
 .why__row h3{margin:0;font:400 clamp(24px,3vw,46px)/1 var(--f-display);text-transform:uppercase;transition:transform .5s var(--ease),color .3s}
 .why__row p{margin:0;color:var(--muted);max-width:44ch}
-.why__row::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--accent);transform:scaleX(var(--ln,0));transform-origin:left;opacity:var(--lo,1);pointer-events:none}
 @media (hover:hover){.why__row:hover h3{transform:translateX(22px);color:var(--accent)}}
 .why__float{position:fixed;left:0;top:0;z-index:40;width:240px;aspect-ratio:3/4;border-radius:18px;overflow:hidden;pointer-events:none;opacity:0;visibility:hidden}
 .why__float img{width:100%;height:100%;object-fit:cover}
@@ -444,7 +443,7 @@ button{font:inherit;color:inherit}
 @keyframes bob{from{transform:translateY(2px)}to{transform:translateY(-3px)}}
 
 /* ---------- Мобильная кнопка, лайтбокс, тост ---------- */
-.mcta{display:none}
+.igfab{display:none}
 .is-autoscroll .why__row{pointer-events:none}
 .lb{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:rgba(18,14,18,.96);color:var(--bone);overflow:hidden}
 .lb::backdrop{background:transparent}
@@ -459,13 +458,14 @@ button{font:inherit;color:inherit}
 .modal__box{position:relative;padding:clamp(24px,4vw,48px)}
 .modal__close{position:absolute;right:16px;top:16px;width:46px;height:46px;font-size:18px}
 .modal__h{margin:0 56px 12px 0;font:400 clamp(30px,4vw,52px)/1 var(--f-display);text-transform:uppercase}
-.modal__lead{margin:0 0 28px;max-width:48ch;color:var(--bone-dim)}
+.modal__lead{margin:0 0 24px;max-width:48ch;color:var(--bone-dim)}
 .modal__done .btn{margin-top:8px}
-.mform{display:grid;gap:22px}
+.mform{display:grid;gap:18px}
 .mform__row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .field{display:grid;gap:10px}
 .field>span{font-weight:600;font-size:14px;color:var(--muted)}
 .field small{font-weight:400}
+.field textarea{min-height:84px}
 .field input,.field textarea{width:100%;min-height:52px;padding:14px 16px;border-radius:16px;border:1.5px solid rgba(242,232,220,.22);background:var(--ink);color:var(--bone);font:16px/1.4 var(--f-body);resize:vertical}
 .field input::placeholder,.field textarea::placeholder{color:#857A80}
 .field input:focus,.field textarea:focus{outline:none;border-color:var(--accent)}
@@ -517,7 +517,6 @@ button{font:inherit;color:inherit}
   .reviews__list{grid-template-columns:minmax(0,1fr)}
   .rev{min-height:0}
   .rev:nth-child(2){transform:none}
-  .mform__row{grid-template-columns:minmax(0,1fr)}
   .gift__photo{justify-self:center}
   .about__photo{max-width:440px;margin-inline:auto 12%}
   .about__note{right:-14%;font-size:32px}
@@ -537,9 +536,21 @@ button{font:inherit;color:inherit}
   .gift__photo figcaption{left:-4%}
   .chat{position:static}
   .ftr__bottom{padding-bottom:96px}
-  .totop{right:16px;bottom:82px;width:50px;height:50px}
-  .mcta{position:fixed;left:16px;right:16px;bottom:14px;z-index:45;width:calc(100% - 32px);border:0;font:600 16px/1 var(--f-body);cursor:pointer;display:flex;align-items:center;justify-content:center;min-height:54px;border-radius:999px;background:var(--accent);color:var(--ink);font-weight:600;text-decoration:none;box-shadow:0 8px 30px rgba(0,0,0,.45);transform:translateY(140%);transition:transform .45s var(--ease)}
-  .mcta.is-on{transform:none}
+  .totop{right:17px;bottom:84px;width:54px;height:54px}
+  .igfab{position:fixed;right:16px;bottom:16px;z-index:45;display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:var(--accent);color:var(--ink);box-shadow:0 8px 30px rgba(0,0,0,.45);opacity:0;transform:translateY(120%) scale(.6);transition:transform .5s var(--ease),opacity .4s}
+  .igfab.is-on{opacity:1;transform:none}
+  .igfab::after{content:"";position:absolute;inset:0;border-radius:50%;animation:igpulse 2.4s ease-out infinite}
+  @keyframes igpulse{0%{box-shadow:0 0 0 0 rgba(255,59,33,.55)}70%,100%{box-shadow:0 0 0 16px rgba(255,59,33,0)}}
+  .modal__box{padding:20px 18px}
+  .modal__close{right:10px;top:10px;width:42px;height:42px}
+  .modal__h{font-size:26px;margin-bottom:8px}
+  .modal__lead{font-size:15px;margin-bottom:18px}
+  .mform{gap:14px}
+  .field{gap:8px}
+  .field>span{font-size:13px}
+  .field input,.field textarea{min-height:48px;padding:12px 14px}
+  .field textarea{min-height:72px}
+  .check{font-size:13px}
   .lb__stage{inset:72px 16px 130px}
   .lb__btn{top:auto;bottom:64px;translate:none}
   .lb__cap{bottom:24px;font-size:26px}

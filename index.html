@@ -539,38 +539,31 @@
   <svg class="totop__ring" viewBox="0 0 58 58" aria-hidden="true"><circle cx="29" cy="29" r="27" pathLength="1"/></svg>
   <svg class="totop__arrow" width="22" height="22" aria-hidden="true"><use href="#i-up"/></svg>
 </button>
-<button class="mcta" type="button" data-modal="idea">Записаться</button>
+<a class="igfab" href="https://ig.me/m/weerdwavesurfer" target="_blank" rel="noopener" aria-label="Написать в Instagram"><svg width="26" height="26" aria-hidden="true"><use href="#i-ig"/></svg></a>
 
 <dialog class="modal" id="book-modal" aria-labelledby="bm-title">
   <div class="modal__box">
     <button class="round modal__close" type="button" data-close aria-label="Закрыть">✕</button>
     <div class="modal__form">
       <h2 class="modal__h" id="bm-title">Запись на&nbsp;сеанс</h2>
-      <p class="modal__lead">Оставь контакт и пару слов об идее — свяжусь с тобой, обсудим эскиз, стоимость и дату.</p>
-      <!-- data-endpoint: адрес обработчика (POST, FormData). Пока пусто — форма предлагает отправить заявку в Direct. -->
+      <p class="modal__lead">Оставь контакт — свяжусь, обсудим идею, стоимость и дату.</p>
+      <!-- data-endpoint: адрес обработчика (POST, FormData: mtype, name, contact, idea, consent).
+           Пока пусто — форма копирует текст заявки и предлагает отправить его в Direct. -->
       <form class="mform" id="mform" data-endpoint="" novalidate>
+        <input type="hidden" name="mtype" value="idea">
         <div class="mform__row">
-          <label class="field"><span>Имя</span><input name="name" type="text" autocomplete="name" required><em class="field__err">Напиши, как к тебе обращаться</em></label>
-          <label class="field"><span>Телефон, Telegram или Instagram</span><input name="contact" type="text" autocomplete="tel" placeholder="+40 … или @ник" required><em class="field__err">Оставь контакт для связи</em></label>
+          <label class="field"><span>Имя</span><input name="name" type="text" autocomplete="name" required><em class="field__err">Как к тебе обращаться?</em></label>
+          <label class="field"><span>Контакт</span><input name="contact" type="text" autocomplete="tel" placeholder="+40… или @ник" required><em class="field__err">Нужен контакт для связи</em></label>
         </div>
-        <fieldset class="cfg__group">
-          <legend>Что хочешь</legend>
-          <div class="chips">
-            <label class="chip"><input type="radio" name="mtype" value="idea" checked><span>Эскиз по моей идее</span></label>
-            <label class="chip"><input type="radio" name="mtype" value="design"><span>Один из твоих дизайнов</span></label>
-            <label class="chip"><input type="radio" name="mtype" value="freehand"><span>Фрихенд</span></label>
-            <label class="chip"><input type="radio" name="mtype" value="gift"><span>Сертификат</span></label>
-          </div>
-        </fieldset>
-        <label class="field"><span>Идея, размер и место <small>(необязательно)</small></span><textarea name="idea" rows="3" maxlength="500"></textarea></label>
-        <label class="check"><input type="checkbox" name="consent" required><span>Соглашаюсь на обработку контактных данных для связи по заявке</span></label>
+        <label class="field"><span class="mform__idea-label">Идея <small>(необязательно)</small></span><textarea name="idea" rows="2" maxlength="500" placeholder="Что, где и примерно какого размера"></textarea></label>
+        <label class="check"><input type="checkbox" name="consent" required><span>Соглашаюсь на обработку данных для связи</span></label>
         <button class="btn btn--red mform__submit" type="submit">Отправить заявку</button>
         <p class="mform__status" role="status" aria-live="polite"></p>
       </form>
     </div>
     <div class="modal__done" hidden>
       <h2 class="modal__h">Заявка у меня</h2>
-      <p class="modal__lead">Спасибо! Напишу тебе в ближайшее время, чтобы обсудить идею и дату.</p>
+      <p class="modal__lead">Спасибо! Напишу тебе в ближайшее время.</p>
       <button class="btn btn--ghost" type="button" data-close>Закрыть</button>
     </div>
   </div>
