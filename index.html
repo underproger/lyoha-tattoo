@@ -60,6 +60,8 @@
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-chev" viewBox="0 0 12 12"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 22s7-6.4 7-12.3a7 7 0 1 0-14 0C5 15.6 12 22 12 22z" fill="currentColor"/><circle cx="12" cy="9.6" r="2.7" fill="#fff"/></symbol>
+  <symbol id="i-gstar" viewBox="0 0 24 24"><path d="M12 2.6l2.85 6.05 6.65.78-4.92 4.55 1.32 6.57L12 17.27l-5.9 3.28 1.32-6.57L2.5 9.43l6.65-.78z" fill="currentColor"/></symbol>
   <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-ig" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.4" cy="6.6" r="1.2" fill="currentColor"/></symbol>
 </svg>
@@ -120,7 +122,7 @@
     <div class="wrap hero__inner">
       <div class="hero__head">
         <h1 class="hero__title">
-          <span class="hero__kicker">Кастомные тату в Бухаресте,</span>
+          <span class="hero__kicker">Кастомные тату в Бухаресте<span class="sr">,</span></span>
           <span class="hero__line hero__line--1"><span class="split">которых</span></span>
           <span class="hero__line hero__line--2"><span class="split">нет ни</span></span>
           <span class="hero__line hero__line--3"><span class="split">у кого</span></span>
@@ -312,55 +314,117 @@
       <h2 class="h2 proc__h">Как всё проходит</h2>
       <ol class="proc__stack">
         <li class="pcard pcard--bone">
-          <div class="pcard__text"><span class="pcard__n">1</span><h3>Пишешь в Direct</h3><p>Идея, референсы, место и примерный размер. Чтобы не думать над текстом — собери сообщение в конструкторе внизу страницы.</p></div>
-          <div class="pcard__media pcard__chat" aria-hidden="true"><p>Привет, Лёха! Хочу тату по своей идее: кит, который держит на спине маленький город.</p><p class="is-me">Привет! Давай обсудим — пришли референсы и место.</p></div>
+          <div class="pcard__text"><span class="pcard__n">1</span>
+            <div class="pcard__body"><h3>Пишешь в Direct</h3><p>Расскажи идею и пришли референсы. Чтобы не думать над текстом — собери сообщение в конструкторе внизу страницы.</p>
+              <ul class="pcard__pts"><li>идея</li><li>референсы</li><li>место на теле</li><li>размер</li></ul></div></div>
+          <div class="pcard__media pcard__chat" aria-hidden="true">
+            <div class="chat__top"><img src="img/master.webp" alt="" width="40" height="40" loading="lazy"><div><b>weerdwavesurfer</b><span>Instagram Direct</span></div></div>
+            <div class="chat__msgs">
+              <p class="chat__m">Привет! Хочу тату по своей идее: кит, который держит на спине маленький город</p>
+              <figure class="chat__m chat__ref"><img src="img/works/citymap.webp" alt="" width="760" height="1049" loading="lazy"><figcaption>референс</figcaption></figure>
+              <p class="chat__m is-me">Привет! Классная идея. Какое место и размер?</p>
+              <p class="chat__m">Предплечье, сантиметров 15</p>
+              <p class="chat__m is-me chat__typing"><i></i><i></i><i></i></p>
+            </div>
+          </div>
         </li>
         <li class="pcard pcard--red">
-          <div class="pcard__text"><span class="pcard__n">2</span><h3>Обсуждаем и бронируем дату</h3><p>Считаю стоимость, выбираем день. Депозит примерно 20% от стоимости работы закрепляет дату за тобой.</p></div>
-          <div class="pcard__media pcard__big" aria-hidden="true"><b>~20%</b><span class="hand">депозит = твоя дата</span></div>
+          <div class="pcard__text"><span class="pcard__n">2</span>
+            <div class="pcard__body"><h3>Обсуждаем и бронируем дату</h3><p>Считаю стоимость, выбираем день. Депозит примерно 20% от стоимости работы закрепляет дату за тобой.</p>
+              <ul class="pcard__pts"><li>стоимость заранее</li><li>удобный день</li><li>депозит ~20%</li></ul></div></div>
+          <div class="pcard__media pcard__plan" aria-hidden="true">
+            <div class="cal">
+              <div class="cal__top"><b>Январь</b><span class="hand">твоя дата</span></div>
+              <div class="cal__grid"><i>пн</i><i>вт</i><i>ср</i><i>чт</i><i>пт</i><i>сб</i><i>вс</i><span></span><span></span><span></span><span></span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span><span>15</span><span>16</span><span>17</span><span>18</span><span>19</span><span>20</span><span>21</span><span class="is-pick">22<svg viewBox="0 0 60 60"><path pathLength="1" d="M33 6C17 5 6 16 7 31s14 24 27 23 21-12 20-25S43 7 27 9"/></svg></span><span>23</span><span>24</span><span>25</span><span>26</span><span>27</span><span>28</span><span>29</span><span>30</span><span>31</span></div>
+            </div>
+            <div class="dep">
+              <div class="dep__bar"><span class="dep__a">~20%</span><span class="dep__b">остаток</span></div>
+              <div class="dep__cap"><span>депозит — бронь даты</span><span>в день сеанса</span></div>
+            </div>
+          </div>
         </li>
         <li class="pcard pcard--ink">
-          <div class="pcard__text"><span class="pcard__n">3</span><h3>Рисую эскиз</h3><p>Авторский дизайн под тебя — он уже входит в цену. Если выбрал фрихенд, рисуем маркером прямо на теле в день сеанса.</p></div>
-          <figure class="pcard__media"><img src="img/inks.webp" alt="Краски и руки мастера перед сеансом" width="1400" height="933" loading="lazy"></figure>
+          <div class="pcard__text"><span class="pcard__n">3</span>
+            <div class="pcard__body"><h3>Рисую эскиз</h3><p>Авторский дизайн под тебя — он уже входит в цену. Если выбрал фрихенд, рисуем маркером прямо на теле в день сеанса.</p>
+              <ul class="pcard__pts"><li>дизайн с нуля</li><li>эскиз в цене</li><li>или фрихенд</li></ul></div></div>
+          <figure class="pcard__media"><img src="img/inks.webp" alt="Краски и руки мастера перед сеансом" width="1400" height="933" loading="lazy"><span class="pcard__sticker hand" aria-hidden="true">эскиз уже в цене</span></figure>
         </li>
         <li class="pcard pcard--bone">
-          <div class="pcard__text"><span class="pcard__n">4</span><h3>Сеанс</h3><p>Качественное оборудование и расходники. Делаем паузы, когда нужно, — это не марафон на выносливость.</p></div>
-          <figure class="pcard__media"><video src="video/lettering.mp4" poster="video/lettering-poster.webp" muted loop playsinline preload="none" aria-label="Видео: процесс нанесения татуировки"></video></figure>
+          <div class="pcard__text"><span class="pcard__n">4</span>
+            <div class="pcard__body"><h3>Сеанс</h3><p>Качественное оборудование и расходники. Делаем паузы, когда нужно, — это не марафон на выносливость.</p>
+              <ul class="pcard__pts"><li>одноразовые иглы</li><li>паузы, когда нужно</li><li>Full Day — до 8 часов</li></ul></div></div>
+          <figure class="pcard__media"><video src="video/lettering.mp4" poster="video/lettering-poster.webp" muted loop playsinline preload="none" aria-label="Видео: процесс нанесения татуировки"></video><span class="pcard__live" aria-hidden="true"><i></i>процесс</span></figure>
         </li>
         <li class="pcard pcard--red">
-          <div class="pcard__text"><span class="pcard__n">5</span><h3>Заживление</h3><p>После сеанса расскажу, как ухаживать за тату в первые недели, чтобы она зажила чёткой и яркой.</p></div>
-          <figure class="pcard__media"><img src="img/works/whale.webp" alt="Готовая татуировка кита" width="760" height="853" loading="lazy"></figure>
+          <div class="pcard__text"><span class="pcard__n">5</span>
+            <div class="pcard__body"><h3>Заживление</h3><p>После сеанса расскажу, как ухаживать за тату в первые недели, чтобы она зажила чёткой и яркой.</p>
+              <ul class="pcard__pts"><li>памятка по уходу</li><li>2–4 недели</li><li>чёткие линии</li></ul></div></div>
+          <figure class="pcard__media"><img src="img/works/whale.webp" alt="Готовая татуировка кита" width="760" height="853" loading="lazy"><span class="pcard__sticker hand" aria-hidden="true">зажила — можно хвастаться</span></figure>
         </li>
       </ol>
     </div>
   </section>
 
   <!-- ================= 7.1 ОТЗЫВЫ (Desire) =================
-       Шаблон: заменить карточки на реальные отзывы (текст, имя/ник, фото работы — <img class="rev__ava">).
-       Класс rev--empty убрать у заполненных карточек. Отзывы не выдумывать. -->
+       Слайдер в стиле Google Maps. Сейчас карточки — шаблон (класс grev--tpl): заменить на реальные отзывы из Google Maps
+       (имя, первая буква в .grev__ava, оценка, дата, текст; фото — необязательно, .grev__photos). Отзывы не выдумывать.
+       В ссылку «Все отзывы» (data-gmaps) вставить URL карточки студии в Google Maps. -->
   <section class="reviews sec" id="reviews">
     <div class="wrap">
       <div class="reviews__head">
         <h2 class="h2">Отзывы</h2>
-        <a class="link" href="https://www.instagram.com/weerdwavesurfer" target="_blank" rel="noopener"><svg width="20" height="20" aria-hidden="true"><use href="#i-ig"/></svg>Все отзывы — в Instagram</a>
+        <div class="gsum">
+          <span class="gsum__pin" aria-hidden="true"><svg><use href="#i-pin"/></svg></span>
+          <div class="gsum__txt"><b>Google Maps</b><span>отзывы клиентов</span></div>
+          <a class="btn btn--ghost btn--sm" href="#" data-gmaps target="_blank" rel="noopener">Все отзывы</a>
+        </div>
       </div>
-      <ul class="reviews__list">
-        <li class="rev rev--empty">
-          <span class="rev__q" aria-hidden="true">“</span>
-          <p class="rev__text">Место для реального отзыва клиента — текст из Instagram или Google.</p>
-          <div class="rev__who"><span class="rev__ava" aria-hidden="true"></span><div><b>Имя клиента</b><span>@ник в Instagram</span></div></div>
-        </li>
-        <li class="rev rev--empty">
-          <span class="rev__q" aria-hidden="true">“</span>
-          <p class="rev__text">Место для реального отзыва клиента — текст из Instagram или Google.</p>
-          <div class="rev__who"><span class="rev__ava" aria-hidden="true"></span><div><b>Имя клиента</b><span>@ник в Instagram</span></div></div>
-        </li>
-        <li class="rev rev--empty">
-          <span class="rev__q" aria-hidden="true">“</span>
-          <p class="rev__text">Место для реального отзыва клиента — текст из Instagram или Google.</p>
-          <div class="rev__who"><span class="rev__ava" aria-hidden="true"></span><div><b>Имя клиента</b><span>@ник в Instagram</span></div></div>
-        </li>
-      </ul>
+      <div class="gslider">
+        <ul class="gslider__track" data-cursor="Листай" aria-label="Отзывы клиентов" tabindex="0">
+          <li class="grev grev--tpl">
+            <div class="grev__top"><span class="grev__ava" style="--c:#1E88E5" aria-hidden="true">И</span><div class="grev__who"><b>Имя клиента</b><span>отзыв в Google Maps</span></div><svg class="grev__src" aria-hidden="true"><use href="#i-pin"/></svg></div>
+            <div class="grev__meta"><span class="grev__stars" role="img" aria-label="Оценка 5 из 5"><svg aria-hidden="true"><use href="#i-gstar"/></svg><svg aria-hidden="true"><use href="#i-gstar"/></svg><svg aria-hidden="true"><use href="#i-gstar"/></svg><svg aria-hidden="true"><use href="#i-gstar"/></svg><svg aria-hidden="true"><use href="#i-gstar"/></svg></span><span>дата отзыва</span></div>
+            <p class="grev__text">Сюда вставляется реальный отзыв клиента из Google Maps — текст как есть, без правок.</p>
+            <button class="grev__more" type="button" hidden>Ещё</button>
+          </li>
+          <li class="grev grev--tpl">
+            <div class="grev__top"><span class="grev__ava" style="--c:#FF3B21" aria-hidden="true">И</span><div class="grev__who"><b>Имя клиента</b><span>отзыв в Google Maps</span></div><svg class="grev__src" aria-hidden="true"><use href="#i-pin"/></svg></div>
+            <div class="grev__meta"><span class="grev__stars" role="img" aria-label="Оценка 5 из 5"><svg aria-hidden="true"><use href="#i-gstar"/></svg><svg aria-hidden="true"><use href="#i-gstar"/></svg><svg aria-hidden="true"><use href="#i-gstar"/></svg><svg aria-hidden="true"><use href="#i-gstar"/></svg><svg aria-hidden="true"><use href="#i-gstar"/></svg></span><span>дата отзыва</span></div>
+            <p class="grev__text">Короткий отзыв тоже смотрится аккуратно.</p>
+            <button class="grev__more" type="button" hidden>Ещё</button>
+          </li>
+          <li class="grev grev--tpl">
+            <div class="grev__top"><span class="grev__ava" style="--c:#00897B" aria-hidden="true">И</span><div class="grev__who"><b>Имя клиента</b><span>отзыв в Google Maps</span></div><svg class="grev__src" aria-hidden="true"><use href="#i-pin"/></svg></div>
+            <div class="grev__meta"><span class="grev__stars" role="img" aria-label="Оценка 5 из 5"><svg aria-hidden="true"><use href="#i-gstar"/></svg><svg aria-hidden="true"><use href="#i-gstar"/></svg><svg aria-hidden="true"><use href="#i-gstar"/></svg><svg aria-hidden="true"><use href="#i-gstar"/></svg><svg aria-hidden="true"><use href="#i-gstar"/></svg></span><span>дата отзыва</span></div>
+            <p class="grev__text">Длинные отзывы обрезаются до шести строк, а кнопка «Ещё» раскрывает текст целиком. Так карточки в слайдере остаются ровными, даже если один клиент написал пару слов, а другой — подробную историю: как выбирал идею, бронировал дату, как прошёл сеанс и как зажила татуировка в первые недели. Всё поместится, просто не сразу — по клику.</p>
+            <button class="grev__more" type="button" hidden>Ещё</button>
+          </li>
+          <li class="grev grev--tpl">
+            <div class="grev__top"><span class="grev__ava" style="--c:#6D4C41" aria-hidden="true">И</span><div class="grev__who"><b>Имя клиента</b><span>отзыв в Google Maps</span></div><svg class="grev__src" aria-hidden="true"><use href="#i-pin"/></svg></div>
+            <div class="grev__meta"><span class="grev__stars" role="img" aria-label="Оценка 5 из 5"><svg aria-hidden="true"><use href="#i-gstar"/></svg><svg aria-hidden="true"><use href="#i-gstar"/></svg><svg aria-hidden="true"><use href="#i-gstar"/></svg><svg aria-hidden="true"><use href="#i-gstar"/></svg><svg aria-hidden="true"><use href="#i-gstar"/></svg></span><span>дата отзыва</span></div>
+            <p class="grev__text">Если клиент приложил к отзыву фото работы, они показываются под текстом.</p>
+            <button class="grev__more" type="button" hidden>Ещё</button>
+            <div class="grev__photos"><img src="img/works/oranges.webp" alt="Фото работы из отзыва" width="760" height="1013" loading="lazy"><img src="img/works/bee.webp" alt="Фото работы из отзыва" width="760" height="1013" loading="lazy"></div>
+          </li>
+          <li class="grev grev--tpl">
+            <div class="grev__top"><span class="grev__ava" style="--c:#43A047" aria-hidden="true">И</span><div class="grev__who"><b>Имя клиента</b><span>отзыв в Google Maps</span></div><svg class="grev__src" aria-hidden="true"><use href="#i-pin"/></svg></div>
+            <div class="grev__meta"><span class="grev__stars" role="img" aria-label="Оценка 5 из 5"><svg aria-hidden="true"><use href="#i-gstar"/></svg><svg aria-hidden="true"><use href="#i-gstar"/></svg><svg aria-hidden="true"><use href="#i-gstar"/></svg><svg aria-hidden="true"><use href="#i-gstar"/></svg><svg aria-hidden="true"><use href="#i-gstar"/></svg></span><span>дата отзыва</span></div>
+            <p class="grev__text">Имя, первую букву для аватара и дату берите из карточки отзыва в Google Maps.</p>
+            <button class="grev__more" type="button" hidden>Ещё</button>
+          </li>
+          <li class="grev grev--tpl">
+            <div class="grev__top"><span class="grev__ava" style="--c:#455A64" aria-hidden="true">И</span><div class="grev__who"><b>Имя клиента</b><span>отзыв в Google Maps</span></div><svg class="grev__src" aria-hidden="true"><use href="#i-pin"/></svg></div>
+            <div class="grev__meta"><span class="grev__stars" role="img" aria-label="Оценка 5 из 5"><svg aria-hidden="true"><use href="#i-gstar"/></svg><svg aria-hidden="true"><use href="#i-gstar"/></svg><svg aria-hidden="true"><use href="#i-gstar"/></svg><svg aria-hidden="true"><use href="#i-gstar"/></svg><svg aria-hidden="true"><use href="#i-gstar"/></svg></span><span>дата отзыва</span></div>
+            <p class="grev__text">Только реальные отзывы — ссылка «Все отзывы» ведёт на карточку студии в Google Maps.</p>
+            <button class="grev__more" type="button" hidden>Ещё</button>
+          </li>
+        </ul>
+      </div>
+      <div class="gslider__nav">
+        <div class="gslider__bar" aria-hidden="true"><span></span></div>
+        <button class="round gslider__prev" type="button" aria-label="Предыдущие отзывы"><svg width="22" height="22" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+        <button class="round gslider__next" type="button" aria-label="Следующие отзывы"><svg width="22" height="22" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+      </div>
     </div>
   </section>
 

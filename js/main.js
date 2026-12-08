@@ -721,7 +721,28 @@
 
   /* ---------- Как проходит: карточки стопкой ---------- */
   safe('process', () => {
-    if (!hasGsap || reduce) return;
+    const pick = $('.cal__grid .is-pick path');
+    if (!hasGsap || reduce) { if (pick) pick.style.strokeDashoffset = '0'; return; }
+    // Шаг 1: сообщения в Direct появляются по очереди, в конце — «печатает…»
+    const msgs = $$('.chat__m');
+    if (msgs.length) {
+      gsap.set(msgs, { opacity: 0, y: 18, scale: 0.94 });
+      ScrollTrigger.create({
+        trigger: '.pcard__chat', start: 'top 78%', once: true,
+        onEnter: () => msgs.forEach((m, i) => gsap.to(m, {
+          opacity: 1, y: 0, scale: 1, duration: 0.5, ease: 'back.out(1.6)', delay: i * 0.55,
+          transformOrigin: m.classList.contains('is-me') ? '100% 100%' : '0% 100%'
+        }))
+      });
+    }
+    // Шаг 2: обводим дату маркером и заполняем полоску депозита
+    if (pick) {
+      const tl = gsap.timeline({ scrollTrigger: { trigger: '.pcard__plan', start: 'top 72%', once: true } });
+      tl.from('.cal__grid span', { opacity: 0, duration: 0.3, stagger: 0.012 })
+        .to(pick, { strokeDashoffset: 0, duration: 0.8, ease: 'power2.inOut' }, '-=0.1')
+        .from('.cal__top .hand', { opacity: 0, rotation: -12, scale: 0.6, duration: 0.6, ease: 'back.out(2)' }, '<0.3')
+        .from('.dep__a', { clipPath: 'inset(0 100% 0 0)', duration: 0.7, ease: 'expo.out' }, '<');
+    }
     const cards = $$('.pcard');
     cards.forEach((card, i) => {
       const next = cards[i + 1];
@@ -730,10 +751,78 @@
     });
   });
 
-  /* ---------- Отзывы: карточки встают одна за другой ---------- */
+  /* ---------- Отзывы: слайдер в стиле Google Maps ---------- */
   safe('reviews', () => {
-    if (!hasGsap || reduce) return;
-    gsap.from('.rev', { yPercent: 30, opacity: 0, rotation: (i) => [-4, 3, -2][i % 3], duration: 1, ease: 'expo.out', stagger: 0.12, clearProps: 'opacity,rotation', scrollTrigger: { trigger: '.reviews__list', start: 'top 82%' } });
+    const track = $('.gslider__track');
+    if (!track) return;
+    const cards = $$('.grev', track);
+    const prev = $('.gslider__prev');
+    const next = $('.gslider__next');
+    const bar = $('.gslider__bar span');
+    const gap = () => parseFloat(getComputedStyle(track).columnGap) || 0;
+    const step = () => (cards[0] ? cards[0].getBoundingClientRect().width + gap() : track.clientWidth);
+    const upd = () => {
+      const max = track.scrollWidth - track.clientWidth;
+      const vis = Math.min(1, track.clientWidth / track.scrollWidth);
+      const p = max > 0 ? track.scrollLeft / max : 0;
+      if (bar) { bar.style.width = (vis * 100) + '%'; bar.style.transform = 'translateX(' + (p * (1 / vis - 1) * 100) + '%)'; }
+      if (prev) prev.disabled = track.scrollLeft < 4;
+      if (next) next.disabled = track.scrollLeft > max - 4;
+    };
+    const go = (dir) => track.scrollBy({ left: dir * step(), behavior: reduce ? 'auto' : 'smooth' });
+    if (prev) prev.addEventListener('click', () => go(-1));
+    if (next) next.addEventListener('click', () => go(1));
+    track.addEventListener('scroll', upd, { passive: true });
+    track.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
+    });
+
+    // Перетаскивание мышью (на тач-экранах — обычный свайп)
+    let down = false, moved = false, sx = 0, sl = 0;
+    track.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse' || e.button !== 0 || e.target.closest('button, a')) return;
+      down = true; moved = false; sx = e.clientX; sl = track.scrollLeft;
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!down) return;
+      const dx = e.clientX - sx;
+      if (!moved && Math.abs(dx) > 5) { moved = true; track.classList.add('is-drag'); }
+      if (moved) track.scrollLeft = sl - dx;
+    });
+    window.addEventListener('pointerup', () => {
+      if (!down) return;
+      down = false;
+      if (!moved) return;
+      // докручиваем до ближайшей карточки
+      const s = step();
+      const target = Math.round(track.scrollLeft / s) * s;
+      track.classList.remove('is-drag');
+      track.scrollTo({ left: target, behavior: reduce ? 'auto' : 'smooth' });
+    });
+
+    // «Ещё» — только у тех отзывов, что не влезли в 6 строк
+    const checkMore = () => cards.forEach((c) => {
+      const t = $('.grev__text', c), m = $('.grev__more', c);
+      if (!t || !m || c.classList.contains('is-open')) return;
+      m.hidden = t.scrollHeight <= t.clientHeight + 2;
+    });
+    cards.forEach((c) => {
+      const m = $('.grev__more', c);
+      if (!m) return;
+      m.addEventListener('click', () => {
+        const open = c.classList.toggle('is-open');
+        m.textContent = open ? 'Свернуть' : 'Ещё';
+        if (hasGsap) ScrollTrigger.refresh();
+      });
+    });
+    window.addEventListener('resize', () => { checkMore(); upd(); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { checkMore(); upd(); });
+    checkMore(); upd();
+
+    if (hasGsap && !reduce) {
+      gsap.from(cards, { x: 80, opacity: 0, duration: 1, ease: 'expo.out', stagger: 0.08, clearProps: 'transform,opacity', scrollTrigger: { trigger: track, start: 'top 85%' } });
+    }
   });
 
   /* ---------- Цены: счётчики и «наклейки» ---------- */
