@@ -155,12 +155,13 @@ button{font:inherit;color:inherit}
 .hero{position:relative;isolation:isolate;min-height:100svh;overflow:hidden;background:var(--ink)}
 .hero__inner{min-height:100svh;display:flex;flex-direction:column;justify-content:space-between;padding-top:calc(var(--hdr) + clamp(16px,4vh,48px));padding-bottom:clamp(28px,5vh,52px)}
 .hero__title{margin:0;font-weight:400;display:flex;flex-direction:column}
-/* В DOM кикер стоит первым (h1 читается одной фразой), визуально — под крупными строками */
-.hero__kicker{position:relative;z-index:3;order:1;mix-blend-mode:difference;font:600 clamp(16px,1.5vw,21px)/1.2 var(--f-body);margin-top:.9em;padding-left:6vw}
+/* Крупно — «Кастомные тату в Бухаресте», мелкая строка под ним продолжает фразу */
+.hero__kicker{position:relative;z-index:3;mix-blend-mode:difference;font:600 clamp(16px,1.5vw,21px)/1.2 var(--f-body);margin-top:.9em}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .hero__line{position:relative;z-index:3;mix-blend-mode:difference;display:block;overflow:hidden;padding-block:.02em .06em;font:400 min(11.4vw,196px)/.86 var(--f-display);text-transform:uppercase;letter-spacing:-.02em;white-space:nowrap}
 .hero__line--2{text-align:right}
-.hero__line--3{padding-left:6vw}
+/* Размер строк подгоняется под ширину контейнера: самое длинное слово «КАСТОМНЫЕ» ≈ 8.6em */
+.hero__line{font-size:var(--hf)}
 .split{display:inline-block}
 .split .ch{display:inline-block;will-change:transform}
 .hero__stage{position:absolute;left:50%;top:55%;translate:-50% -50%;z-index:2;width:clamp(200px,19vw,320px);height:min(62svh,580px)}
@@ -168,8 +169,10 @@ button{font:inherit;color:inherit}
 .hero__video{width:100%;height:100%;object-fit:cover}
 .hero__shade{position:absolute;inset:0;background:var(--ink);opacity:0}
 .hero__statement{position:absolute;left:50%;top:50%;translate:-50% -50%;width:min(88vw,1080px);margin:0;text-align:center;font:400 clamp(34px,4.6vw,76px)/1 var(--f-display);text-transform:uppercase;text-wrap:balance;opacity:0;pointer-events:none}
-.hero__head{position:relative}
-.hero__badge{position:absolute;right:8vw;bottom:-.5vw;z-index:4;width:136px;height:136px;display:grid;place-items:center;border-radius:50%;background:var(--ink);color:var(--bone);box-shadow:0 0 0 1px var(--line)}
+.hero__head{position:relative;container-type:inline-size;--hf:min(11.4vw,196px)}
+@supports (width:1cqw){.hero__head{--hf:min(calc(100cqw / 8.9),196px)}}
+/* Бейдж стоит в пустом месте слева от строки «ТАТУ В» и масштабируется вместе с заголовком */
+.hero__badge{--bs:min(136px,var(--hf) * .9);position:absolute;left:5%;top:calc(var(--hf) * .94 + (var(--hf) * .94 - var(--bs)) / 2);z-index:4;width:var(--bs);height:var(--bs);display:grid;place-items:center;border-radius:50%;background:var(--ink);color:var(--bone);box-shadow:0 0 0 1px var(--line)}
 .hero__badge-text{position:absolute;inset:0;width:100%;height:100%;animation:spin 16s linear infinite}
 .hero__badge-text text{font:600 17px var(--f-body);fill:var(--bone);letter-spacing:.06em}
 .hero__badge-arrow{transform:rotate(90deg);color:var(--accent)}
@@ -570,9 +573,6 @@ button{font:inherit;color:inherit}
   :root{--hdr:68px}
   .hdr__cta{display:none}
   .hero__inner{min-height:auto;padding-top:calc(var(--hdr) + 28px)}
-  .hero__line{font-size:13.4vw}
-  .hero__line--3{padding-left:0}
-  .hero__kicker{padding-left:0}
   .h2{font-size:11vw}
   .free__scribble{opacity:.25}
   .hero__stage{position:relative;left:auto;top:auto;translate:none;width:min(56vw,300px);height:min(84vw,440px);margin:-6vw 3vw 0 auto}
