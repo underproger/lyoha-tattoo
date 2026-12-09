@@ -450,38 +450,31 @@ button{font:inherit;color:inherit}
 .gift__photo figcaption{position:absolute;left:-16%;bottom:10%;font-size:40px;color:#fff;transform:rotate(-8deg);text-shadow:0 2px 12px rgba(18,14,18,.35)}
 
 /* ---------- 11. Запись ---------- */
-.book__head p{color:var(--bone-dim)}
-.book__grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(28px,4vw,64px);align-items:start}
-.cfg{display:grid;gap:30px}
-.cfg__group{margin:0;padding:0;border:0}
-.cfg__group[hidden]{display:none}
-.cfg__group legend{padding:0;margin-bottom:12px;font-weight:600;font-size:14px;color:var(--muted)}
-.chips{display:flex;flex-wrap:wrap;gap:10px}
-.chip{position:relative}
-.chip input{position:absolute;opacity:0;width:1px;height:1px}
-.chip span{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:999px;border:1.5px solid rgba(242,232,220,.26);font-weight:500;cursor:pointer;transition:background-color .25s,color .25s,border-color .25s}
-.chip span:hover{border-color:var(--bone)}
-.chip input:checked+span{background:var(--bone);border-color:var(--bone);color:var(--ink)}
-.chip input:focus-visible+span{outline:2px solid var(--accent);outline-offset:3px}
-.cfg__field>span{display:block;margin-bottom:12px;font-weight:600;font-size:14px;color:var(--muted)}
-.cfg__field small{font-weight:400}
-.cfg__field textarea{width:100%;min-height:104px;padding:14px 16px;border-radius:18px;border:1.5px solid rgba(242,232,220,.22);background:var(--ink-2);color:var(--bone);font:16px/1.5 var(--f-body);resize:vertical}
-.cfg__field textarea::placeholder{color:#857A80}
-.cfg__field textarea:focus{outline:none;border-color:var(--accent)}
-.chat{position:sticky;top:calc(var(--hdr) + 24px);display:flex;flex-direction:column;gap:16px;padding:20px;border-radius:30px;background:var(--ink-2);box-shadow:inset 0 0 0 1px var(--line)}
-.chat__top{display:flex;align-items:center;gap:12px;padding-bottom:14px;border-bottom:1px solid var(--line)}
-.chat__top b{display:block;font-size:15px}
-.chat__top span{display:block;font-size:13px;color:var(--muted)}
-.chat__ava{flex:none;width:44px;height:44px;border-radius:50%;background:var(--accent);color:var(--ink);display:grid!important;place-items:center;font:400 20px/1 var(--f-display)}
-.chat__body{min-height:170px;display:flex;align-items:flex-end;justify-content:flex-end}
-.chat__msg{margin:0;max-width:94%;padding:14px 18px;border-radius:22px 22px 6px 22px;background:var(--accent);color:var(--ink);font-size:16px;line-height:1.45;white-space:pre-line;overflow-wrap:anywhere}
-.chat__est{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:16px;padding:14px 16px;border-radius:18px;background:var(--ink)}
-.chat__est span{font-size:13px;color:var(--muted)}
-.chat__est b{grid-column:2;grid-row:1/span 2;font:400 clamp(22px,2vw,28px)/1 var(--f-display);color:var(--accent);white-space:nowrap}
-.chat__est small{font-size:12px;color:var(--muted)}
-.chat__actions{display:flex;flex-direction:column;gap:10px}
-.chat__actions .btn{width:100%}
-.chat__hint{min-height:1.4em;margin:0;font-size:14px;color:var(--accent)}
+.book__grid{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:clamp(28px,5vw,96px);align-items:center}
+.book__intro{display:flex;flex-direction:column;align-items:flex-start;gap:24px}
+.book__intro .h2{font-size:clamp(44px,6vw,96px)}
+.book__intro p{margin:0;max-width:40ch;font-size:clamp(16px,1.3vw,19px);color:var(--bone-dim)}
+.book__intro .book__alt{font-size:16px;color:var(--bone)}
+.book__card{padding:clamp(24px,3vw,40px);border-radius:30px;background:var(--ink-2);box-shadow:inset 0 0 0 1px var(--line)}
+.bform{display:grid;gap:18px}
+.bform[hidden]{display:none}
+.bform__submit{justify-self:start}
+.bform__status{min-height:1.4em;margin:0;font-size:14px;color:var(--accent)}
+.bform__status a{color:var(--bone)}
+.bform__done{display:grid;justify-items:start;gap:14px}
+.bform__done[hidden]{display:none}
+.bform__done h3{margin:0;font:400 clamp(28px,3vw,40px)/1 var(--f-display);text-transform:uppercase}
+.bform__done p{margin:0;color:var(--bone-dim)}
+.bform__check{width:64px;height:64px}
+.bform__check circle,.bform__check path{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+/* CTA посреди страницы */
+.cta{padding-block:clamp(20px,3vw,40px)}
+.cta__box{position:relative;display:flex;align-items:center;flex-wrap:wrap;gap:24px clamp(24px,3vw,48px);padding:clamp(26px,3.2vw,44px) clamp(24px,3.6vw,52px);border-radius:30px;background:var(--ink-2);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}
+.cta__star{flex:none;width:clamp(48px,4.4vw,64px);height:clamp(48px,4.4vw,64px);color:var(--accent);animation:spin 12s linear infinite}
+.cta__txt{flex:1 1 420px;min-width:0}
+.cta__t{margin:0;font:400 clamp(26px,2.8vw,44px)/1.02 var(--f-display);text-transform:uppercase}
+.cta__note{margin:.25em 0 0;font-size:clamp(24px,2.2vw,32px);color:var(--accent);transform:rotate(-2deg);transform-origin:left center}
+.cta__btns{display:flex;flex-wrap:wrap;gap:12px}
 
 /* ---------- 12. Футер ---------- */
 .ftr{overflow:hidden;padding-top:clamp(88px,10vw,150px);border-top:1px solid var(--line)}
@@ -620,7 +613,6 @@ button{font:inherit;color:inherit}
   .flash{grid-template-columns:minmax(0,1fr);gap:36px;max-width:460px}
   .faq__side{position:static}
   .gift__photo figcaption{left:-4%}
-  .chat{position:static}
   .ftr__bottom{padding-bottom:96px}
   .totop{right:17px;bottom:84px;width:54px;height:54px}
   .igfab{position:fixed;right:16px;bottom:16px;z-index:45;display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:var(--accent);color:var(--ink);box-shadow:0 8px 30px rgba(0,0,0,.45);opacity:0;transform:translateY(120%) scale(.6);transition:transform .5s var(--ease),opacity .4s}
@@ -653,13 +645,16 @@ button{font:inherit;color:inherit}
   .card{width:72vw}
   .card:nth-child(4n){width:78vw}
   .card:nth-child(3n+2){margin-top:28px}
-  .gift__ctas .btn,.prices__foot .btn,.mform__submit{width:100%}
+  .gift__ctas .btn,.prices__foot .btn,.mform__submit,.bform__submit,.cta__btns .btn{width:100%}
+  .cta__btns{width:100%;flex-direction:column}
+  .cta__txt{flex-basis:100%}
   .timer div{padding:10px 4px}
   .tapes{height:120px}
 }
 
 /* ---------- Уменьшение движения ---------- */
 @media (prefers-reduced-motion:reduce){
+  .cta__star{animation:none}
   .js .cal__grid .is-pick path{stroke-dashoffset:0}
   .chat__typing i,.pcard__live i{animation:none}
   *,*::before,*::after{animation:none!important;transition:none!important}

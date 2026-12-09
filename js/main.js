@@ -876,85 +876,100 @@
     tick();
   });
 
-  /* ---------- Конструктор сообщения ---------- */
-  safe('constructor', () => {
-    const form = $('#cfg');
+  /* ---------- Форма записи внизу страницы: имя + телефон ---------- */
+  safe('bform', () => {
+    const form = $('#bform');
     if (!form) return;
-    const msgEl = $('#msg');
-    const estEl = $('#est');
-    const estNote = $('#est-note');
-    const hint = $('#hint');
-    const ideaField = $('textarea[name="idea"]', form);
-    const ideaLabel = ideaField.closest('label').querySelector('span');
-
-    const SIZE = {
-      small: { text: 'маленькая', est: 'от 90€', note: 'Точную цену назову по эскизу' },
-      medium: { text: 'средняя, как в галерее', est: '200–350€', note: 'Примерно столько стоит работа как на фото' },
-      big: { text: 'большой проект', est: '450€ / день', note: 'Full Day — 8 часов работы' }
+    const status = $('.bform__status', form);
+    const done = $('.bform__done');
+    const digits = (v) => v.replace(/\D/g, '');
+    const rules = {
+      name: (v) => v.trim().length >= 2,
+      phone: (v) => digits(v).length >= 9 && digits(v).length <= 15
     };
-    const COLOR = { bw: 'чёрно-белая', color: 'цветная', any: 'на твой вкус' };
-    const val = (name) => (form.querySelector('input[name="' + name + '"]:checked') || {}).value;
-
-    function build() {
-      const type = val('type');
-      const idea = ideaField.value.trim().replace(/\s+/g, ' ');
-      const isGift = type === 'gift';
-      $$('[data-for="tattoo"]', form).forEach((f) => { f.hidden = isGift; });
-      $$('[data-for="gift"]', form).forEach((f) => { f.hidden = !isGift; });
-      ideaLabel.firstChild.textContent = isGift ? 'Пара слов о том, кому даришь ' : 'Пару слов об идее ';
-      ideaField.placeholder = isGift ? 'Например: для сестры, давно мечтает о тату с котом' : 'Например: кит, который держит на спине маленький город';
-      let text;
-      if (isGift) {
-        const sum = val('sum');
-        text = 'Привет, Лёха! Хочу подарочный сертификат на ' + (sum === '450' ? 'Full Day (450€)' : sum + '€') + '.' +
-          (idea ? '\nО получателе: ' + idea : '') + '\nКак его оформить и оплатить?';
-        estEl.textContent = sum + '€';
-        estNote.textContent = 'Номинал сертификата';
-      } else {
-        const size = SIZE[val('size')] || SIZE.small;
-        const place = val('place') === 'unknown' ? 'пока думаю — подскажешь?' : val('place');
-        const intro = {
-          idea: 'Хочу тату по своей идее' + (idea ? ': ' + idea : '') + '.',
-          design: 'Хочу тату по одному из твоих дизайнов.' + (idea ? '\nПожелания: ' + idea : ''),
-          freehand: 'Хочу фрихенд.' + (idea ? '\nИдея: ' + idea : '')
-        }[type];
-        const outro = { idea: 'Когда есть свободные даты?', design: 'Покажешь, какие эскизы есть сейчас?', freehand: 'Когда можно записаться?' }[type];
-        text = 'Привет, Лёха! ' + intro + '\nРазмер: ' + size.text + '.' + '\nМесто: ' + place + (place.endsWith('?') ? '' : '.') +
-          '\nЦвет: ' + (COLOR[val('color')] || '') + '.' + '\n' + outro;
-        estEl.textContent = size.est;
-        estNote.textContent = size.note;
-      }
-      msgEl.textContent = text;
-      return text;
-    }
-
-    let lastType = val('type');
-    form.addEventListener('change', () => {
-      build();
-      if (hasGsap && !reduce) gsap.fromTo(msgEl, { scale: 0.97, opacity: 0.6 }, { scale: 1, opacity: 1, duration: 0.4, ease: 'back.out(2)' });
-      const t = val('type');
-      if (t !== lastType) { lastType = t; if (hasGsap) ScrollTrigger.refresh(); }
+    const fieldOf = (el) => el.closest('.field, .check');
+    const check = () => {
+      let first = null;
+      Object.keys(rules).forEach((n) => {
+        const el = form.elements[n];
+        const bad = !rules[n](el.value);
+        fieldOf(el).classList.toggle('is-error', bad);
+        el.setAttribute('aria-invalid', String(bad));
+        if (bad && !first) first = el;
+      });
+      const c = form.elements.consent;
+      fieldOf(c).classList.toggle('is-error', !c.checked);
+      if (!c.checked && !first) first = c;
+      if (first) first.focus();
+      return !first;
+    };
+    // в поле телефона — только цифры, пробелы, +, скобки и дефис
+    form.elements.phone.addEventListener('input', (e) => {
+      const el = e.target;
+      const v = el.value.replace(/[^\d+()\-\s]/g, '');
+      if (v !== el.value) el.value = v;
     });
-    ideaField.addEventListener('input', build);
-    build();
-
-    async function copyMsg() {
-      const ok = await copyText(build());
-      if (ok) { hint.textContent = 'Текст скопирован — вставь его в сообщение в Direct.'; return; }
-      const range = document.createRange();
-      range.selectNodeContents(msgEl);
-      const sel = window.getSelection();
-      sel.removeAllRanges(); sel.addRange(range);
-      hint.textContent = 'Скопировать автоматически не получилось — текст выделен, скопируй его вручную.';
-    }
-    $('#copy').addEventListener('click', copyMsg);
-    $('#send').addEventListener('click', () => { copyMsg(); });
-    $('#send').setAttribute('href', DIRECT);
-
-    $$('[data-prefill]').forEach((a) => a.addEventListener('click', () => {
-      const input = form.querySelector('input[name="type"][value="' + a.dataset.prefill + '"]');
-      if (input) { input.checked = true; form.dispatchEvent(new Event('change')); }
+    $$('input', form).forEach((el) => el.addEventListener('input', () => {
+      const f = fieldOf(el);
+      if (f && f.classList.contains('is-error')) { f.classList.remove('is-error'); el.removeAttribute('aria-invalid'); }
     }));
+
+    const showDone = () => {
+      form.hidden = true;
+      done.hidden = false;
+      if (hasGsap && !reduce) {
+        const parts = $$('.bform__check circle, .bform__check path', done);
+        parts.forEach((p) => { p.setAttribute('pathLength', '1'); p.style.strokeDasharray = '1 2'; p.style.strokeDashoffset = '1.05'; });
+        gsap.timeline()
+          .from(done.children, { y: 20, opacity: 0, duration: 0.6, stagger: 0.08, ease: 'expo.out' })
+          .to(parts, { strokeDashoffset: 0, duration: 0.6, stagger: 0.2, ease: 'power2.inOut' }, 0.1);
+      }
+      if (hasGsap) ScrollTrigger.refresh();
+    };
+    const compose = () => 'Привет, Лёха! Меня зовут ' + form.elements.name.value.trim() +
+      '. Хочу записаться на сеанс.\nТелефон: ' + form.elements.phone.value.trim();
+    const fallback = async (lead) => {
+      const ok = await copyText(compose());
+      status.textContent = lead + (ok ? ' Текст заявки скопирован — ' : ' ');
+      const a = document.createElement('a');
+      a.href = DIRECT; a.target = '_blank'; a.rel = 'noopener';
+      a.textContent = ok ? 'вставь его в Direct' : 'напиши в Direct';
+      status.appendChild(a);
+      status.appendChild(document.createTextNode('.'));
+    };
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      status.textContent = '';
+      if (!check()) return;
+      const endpoint = form.dataset.endpoint;
+      if (!endpoint) { await fallback('Форма пока не подключена к обработчику.'); return; }
+      const btn = $('.bform__submit', form);
+      btn.disabled = true;
+      try {
+        const res = await fetch(endpoint, { method: 'POST', body: new FormData(form) });
+        if (!res.ok) throw new Error(String(res.status));
+        form.reset();
+        showDone();
+      } catch (err) {
+        await fallback('Не получилось отправить заявку.');
+      } finally { btn.disabled = false; }
+    });
+  });
+
+  /* ---------- CTA посреди страницы: плашка выезжает при появлении ---------- */
+  safe('cta', () => {
+    if (!hasGsap || reduce) return;
+    $$('.cta__box').forEach((box) => {
+      gsap.fromTo(box, { clipPath: 'inset(0% 50% 0% 50% round 30px)' }, {
+        clipPath: 'inset(0% 0% 0% 0% round 30px)', duration: 1.1, ease: 'expo.inOut', clearProps: 'clipPath',
+        scrollTrigger: { trigger: box, start: 'top 85%', once: true }
+      });
+      gsap.from($$('.cta__t, .cta__note, .cta__btns', box), {
+        y: 30, opacity: 0, duration: 0.8, stagger: 0.1, ease: 'expo.out', delay: 0.45,
+        scrollTrigger: { trigger: box, start: 'top 85%', once: true }
+      });
+    });
   });
 
   /* ---------- Футер: буквы тянутся к курсору ---------- */
